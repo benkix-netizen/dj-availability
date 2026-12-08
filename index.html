@@ -243,7 +243,9 @@
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPEaIosP4j_ckgE3Nr9Lnm71YhpTEGiaTbT-Qs1KDPITXkS9XeHVl0OMRoFVyPZOW-/exec";
     const SHEET_ID = "18k60OYTIlCBkWXOLs4rSb-NsxnWrjwNsQlfjnWpqZwA";
-    const AVAILABILITY_SOURCE = "gid=406805328";
+    // Plain CSV export, not gviz: gviz types the Month column from its first
+    // rows (old ones hold dates) and blanks text like "December 2026".
+    const AVAILABILITY_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=406805328`;
     const SCHEDULE_SHEET_NAME = "Schedule";
     const DJS_SHEET_NAME = "DJs";
     const STORE_PREFIX = "lkf";
@@ -501,7 +503,9 @@
       msgEl.textContent = "Checking for answers you sent before…";
       msgEl.classList.add("show");
       try {
-        const rows = await fetchCsv(AVAILABILITY_SOURCE);
+        const res = await fetch(`${AVAILABILITY_URL}&_=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`Sheet fetch failed (${res.status})`);
+        const rows = parseCsv(await res.text());
         if (token !== prefillToken || selectedMonth !== monthLabel) return;
         const idx = indexHeader(rows[0]);
         const mine = rows.slice(1).filter(r =>
