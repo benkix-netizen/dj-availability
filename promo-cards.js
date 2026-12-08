@@ -29,7 +29,8 @@
       fonts: ["PromoSerifBlack", "PromoSerifItalic", "PromoSerifLight", "PromoBarlow"],
       display: "PromoSerifBlack, 'Bodoni 72', Didot, Georgia, serif",
       displayCase: up,
-      neonFrame: true, sign: "#ffd36b", tags: true, tagBg: "#140302", bigMark: true, italicTimes: true,
+      neonFrame: true, frameColor: "#ffffff", sign: "#ffd36b", signChars: ["香", "港"], tags: true, tagBg: "#140302", tagInk: "#ffffff",
+      bigMark: true, markText: "LKF", markSerif: true, markColor: "#140302", markOpacity: 0.26, italicTimes: true,
       bg: "#c2231a", shade: "#4a0703", ink: "#ffffff", accent: "#ffffff", muted: "#ffc9c2",
       rule: "#ffffff", grain: 0.13, distress: false,
       closeLast: true // last DJ plays until the room empties
@@ -39,6 +40,9 @@
       fonts: ["PromoAnton", "PromoBarlow"],
       display: "PromoAnton, Impact, 'Arial Narrow', sans-serif",
       displayCase: up, neon: true,
+      neonFrame: true, frameColor: "#ff7a3d", sign: "#8fb0ff", signChars: ["烧", "烤"],
+      tags: true, tagBg: "#ff7a3d", tagInk: "#120806",
+      bigMark: true, markText: "BBQ", markColor: "#3a1d5c", markOpacity: 0.32,
       bg: "#07060a", shade: "#000000", glow: "#3a1a5a", ink: "#ffd27a", accent: "#ff7a3d", muted: "#9fb7ff",
       rule: "#ff7a3d", grain: 0.1, distress: false
     }
@@ -51,7 +55,7 @@
     if (!V.tags) return label(xp, y, size, fill, text, extra);
     var w = measure(text.replace(/&amp;/g, "&"), LABEL, size) + Math.round(size * 0.16) * text.length;
     return '<rect x="' + Math.round(xp - 12) + '" y="' + Math.round(y - size * 0.92) + '" width="' + Math.round(w + 24) + '" height="' + Math.round(size * 1.3) + '" fill="' + V.tagBg + '" transform="rotate(-1.5 ' + xp + " " + y + ')"/>' +
-      label(xp, y, size, "#ffffff", text, extra);
+      label(xp, y, size, V.tagInk, text, extra);
   }
 
   // Fetched only when someone makes a card (~20KB a font). If the CDN is
@@ -151,7 +155,7 @@
     if (V.distress) inner = roughen(inner, V);
     if (V.neon) inner = inner.split('font-family="' + V.display + '"').join('font-family="' + V.display + '" filter="url(#neonText)"');
     var dy = bottom ? Math.max(0, Math.round((H - M - 90 - bottom) / 2)) : 0;
-    var bgArt = V.brand === "lkf" ? '<rect width="' + W + '" height="' + H + '" fill="url(#vign)"/>' + lkfArt(V, W, H) : '<rect width="' + W + '" height="' + H + '" fill="url(#glowA)"/>';
+    var bgArt = '<rect width="' + W + '" height="' + H + '" fill="url(#' + (V.brand === "lkf" ? "vign" : "glowA") + ')"/>' + posterArt(V, W, H);
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">' +
       "<defs><style>" + V.css + "</style>" +
       '<radialGradient id="vign" cx="0.5" cy="0.45" r="0.85"><stop offset="0.55" stop-color="' + V.shade + '" stop-opacity="0"/><stop offset="1" stop-color="' + V.shade + '" stop-opacity="0.55"/></radialGradient>' +
@@ -175,22 +179,22 @@
       "</svg>";
   }
 
-  function lkfArt(V, W, H) {
+  function posterArt(V, W, H) {
     var serif = "PromoSerifLight, Didot, Georgia, serif";
     var art = "";
     // Giant wordmark bleeding off the bottom edge.
-    if (V.bigMark) art += t(W + 30, H + H * 0.1, H * 0.5, serif, V.tagBg, "LKF", ' text-anchor="end" opacity="0.26"');
+    if (V.bigMark) art += t(W + 30, H + H * 0.1, H * 0.5, V.markSerif ? serif : V.display, V.markColor, x(V.markText), ' text-anchor="end" opacity="' + V.markOpacity + '"');
     // Neon tube border, like the signs in the bar.
-    if (V.neonFrame) art += '<rect x="26" y="26" width="' + (W - 52) + '" height="' + (H - 52) + '" rx="30" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glowW)"/>';
+    if (V.neonFrame) art += '<rect x="26" y="26" width="' + (W - 52) + '" height="' + (H - 52) + '" rx="30" fill="none" stroke="' + V.frameColor + '" stroke-width="3" filter="url(#glowW)"/>';
     return art;
   }
 
-  // Vertical 香港 neon sign, sized to sit beside a headline.
+  // Vertical two-character neon sign (香港 for LKF, 烧烤 "BBQ" for Discovery), sized to sit beside a headline.
   function hkSign(V, right, top, h) {
     var w = Math.round(h * 0.45), xL = right - w, c = Math.round(w * 0.66);
     return '<g filter="url(#glowY)"><rect x="' + xL + '" y="' + Math.round(top) + '" width="' + w + '" height="' + Math.round(h) + '" rx="' + Math.round(w * 0.17) + '" fill="none" stroke="' + V.sign + '" stroke-width="4"/>' +
-      t(xL + w / 2, top + h * 0.43, c, CJK, "none", "香", ' text-anchor="middle" stroke="' + V.sign + '" stroke-width="2.4"') +
-      t(xL + w / 2, top + h * 0.86, c, CJK, "none", "港", ' text-anchor="middle" stroke="' + V.sign + '" stroke-width="2.4"') + "</g>";
+      t(xL + w / 2, top + h * 0.43, c, CJK, "none", V.signChars[0], ' text-anchor="middle" stroke="' + V.sign + '" stroke-width="2.4"') +
+      t(xL + w / 2, top + h * 0.86, c, CJK, "none", V.signChars[1], ' text-anchor="middle" stroke="' + V.sign + '" stroke-width="2.4"') + "</g>";
   }
 
   // Big headline under the header. Returns { svg, bottom }.
