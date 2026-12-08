@@ -198,13 +198,49 @@
     .form-link { width: 100%; justify-content: center; }
     .row-actions .cal-btn { flex: 1 1 auto; }
   }
+
+  /* ---- effects: all motion switches off under reduced-motion ---- */
+  .eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+  .eq i { width: 4px; height: 100%; background: var(--gold); border-radius: 2px; transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -0.3s; }
+  .eq i:nth-child(3) { animation-delay: -0.6s; }
+  .eq.sm { height: 12px; gap: 2px; margin: 0 0 0 6px; }
+  .eq.sm i { width: 3px; }
+  @keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+  .neon { animation: neon 1.8s ease-out 1 both; }
+  @keyframes neon {
+    0% { opacity: 0.15; } 8% { opacity: 1; } 12% { opacity: 0.3; } 18% { opacity: 1; } 24% { opacity: 0.55; }
+    30%, 100% { opacity: 1; text-shadow: 0 0 6px rgba(255, 215, 0, 0.55), 0 0 18px rgba(255, 215, 0, 0.3); }
+  }
+  .has-embers { position: relative; overflow: hidden; }
+  .embers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .embers i {
+    position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%;
+    background: #ffb347; box-shadow: 0 0 6px 2px rgba(255, 140, 66, 0.7);
+    opacity: 0; animation: ember 5s linear infinite;
+  }
+  @keyframes ember {
+    0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.9; }
+    100% { transform: translate(var(--dx, 10px), -170px); opacity: 0; }
+  }
+  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; animation: live 1.6s ease-out infinite; }
+  @keyframes live { 0% { box-shadow: 0 0 0 0 currentColor; } 100% { box-shadow: 0 0 0 7px transparent; } }
+  .day-card.pre { opacity: 0; transform: translateY(14px); }
+  .day-card.in { transition: opacity 0.45s ease-out, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .countdown { font-size: 15px; font-weight: 800; color: #fff; margin: -2px 0 12px; font-variant-numeric: tabular-nums; }
+  .countdown b { color: var(--gold); }
+  @media (prefers-reduced-motion: reduce) {
+    .eq i, .neon, .live-dot, .day-card.in { animation: none !important; }
+    .embers { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .day-card.pre { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
   <div class="page-wrap">
     <div class="header">
       <div>
-        <h1><i class="ti ti-calendar-event" aria-hidden="true"></i> LKF Bar — Roster</h1>
+        <h1 class="neon"><i class="ti ti-calendar-event" aria-hidden="true"></i> LKF Bar — Roster</h1>
         <p>Who's on the decks and when 🎧 Pick your name to see your sets.</p>
       </div>
       <a class="form-link" href="index.html"><i class="ti ti-send" aria-hidden="true"></i> Send availability</a>
@@ -218,7 +254,7 @@
     <p class="sync-line" id="sync-line" aria-live="polite"></p>
 
     <div class="err-banner" id="err-banner" role="alert"></div>
-    <div class="status-msg" id="status-msg" aria-live="polite"><i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading the roster…</div>
+    <div class="status-msg" id="status-msg" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Loading the roster…</div>
 
     <div id="content" style="display:none">
       <div class="field-row">
@@ -233,6 +269,7 @@
       <section class="my-sets" id="my-sets" aria-labelledby="my-sets-title">
         <h2 id="my-sets-title">Your sets</h2>
         <p class="msg" id="my-sets-msg"></p>
+        <p class="countdown" id="countdown" aria-live="off"></p>
         <ul class="my-list" id="my-list"></ul>
         <button class="cal-btn" id="add-all-btn"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Add all my sets to Calendar</button>
       </section>
@@ -790,7 +827,7 @@
     const statusEl = document.getElementById("promo-status");
     const original = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Making card…';
+    btn.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Making card…';
     const done = msg => { btn.disabled = false; btn.innerHTML = original; statusEl.textContent = msg || ""; };
 
     const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
@@ -949,7 +986,7 @@
       const closed = group.slots.every(s => s.closed);
       card.className = "day-card" + (isPast ? " past" : "") + (closed ? " closed" : "");
       card.id = `night-${group.key}`;
-      card.innerHTML = `<div class="day-title">${esc(group.day)}, ${esc(group.dateLabel)}${isTonight ? ' <span class="tag tonight">Tonight</span>' : ""}${closed ? ' <span class="tag closed">Closed</span>' : ""}</div>`;
+      card.innerHTML = `<div class="day-title">${esc(group.day)}, ${esc(group.dateLabel)}${isTonight ? ' <span class="tag tonight"><span class="live-dot" aria-hidden="true"></span>Tonight</span>' : ""}${closed ? ' <span class="tag closed">Closed</span>' : ""}</div>`;
       if (!isPast && !firstUpcoming) firstUpcoming = card;
 
       if (closed) {
@@ -968,7 +1005,7 @@
         const row = document.createElement("div");
         row.className = "set-row" + (isMine ? " mine" : selectedDJ ? " dimmed" : "");
         const djLabel = slot.assignedDJ
-          ? `<span class="set-dj">${esc(slot.assignedDJ)}</span>`
+          ? `<span class="set-dj">${esc(slot.assignedDJ)}${isTonight ? '<span class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>' : ""}</span>`
           : `<span class="set-dj unassigned">Up for grabs</span>`;
         row.innerHTML = `
           <div class="set-info">
@@ -1033,7 +1070,49 @@
       });
       board.appendChild(card);
     });
+    riseIn(board, byDate.length ? byDate[0].key + byDate.length : "");
     return firstUpcoming;
+  }
+
+  // Night cards fade up as they scroll into view -- once per month load,
+  // not on every re-render (picking a name, volunteering...).
+  let lastRiseKey = "";
+  function riseIn(board, key) {
+    if (key === lastRiseKey || !("IntersectionObserver" in window) ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lastRiseKey = key;
+    const cards = [...board.querySelectorAll(".day-card")];
+    cards.forEach(c => c.classList.add("pre"));
+    const io = new IntersectionObserver(entries => {
+      entries.filter(e => e.isIntersecting).forEach((e, i) => {
+        const c = e.target;
+        io.unobserve(c);
+        c.style.transitionDelay = `${Math.min(i, 6) * 60}ms`;
+        c.classList.add("in");
+        requestAnimationFrame(() => c.classList.remove("pre"));
+      });
+    }, { rootMargin: "0px 0px -20px 0px" });
+    cards.forEach(c => io.observe(c));
+  }
+
+  // "Your next set: in 2 days 4 hrs", ticking every 30s.
+  let countdownTimer = null;
+  function startCountdown(upcoming) {
+    const el = document.getElementById("countdown");
+    clearInterval(countdownTimer);
+    const times = upcoming.map(s => ({ s, t: parseSlotTimes(s) })).filter(x => x.t);
+    const tick = () => {
+      const now = Date.now();
+      const next = times.find(x => x.t.end.getTime() > now);
+      if (!next) { el.textContent = ""; clearInterval(countdownTimer); return; }
+      const ms = next.t.start.getTime() - now;
+      if (ms <= 0) { el.innerHTML = "You're on right now 🔥🎧"; return; }
+      const mins = Math.floor(ms / 60000), d = Math.floor(mins / 1440), h = Math.floor(mins % 1440 / 60), m = mins % 60;
+      const parts = d ? [`${d} day${d === 1 ? "" : "s"}`, `${h} hr${h === 1 ? "" : "s"}`] : h ? [`${h} hr${h === 1 ? "" : "s"}`, `${m} min`] : [`${m} min`];
+      el.innerHTML = `Your next set: <b>in ${parts.join(" ")}</b> ⏱️`;
+    };
+    tick();
+    countdownTimer = setInterval(tick, 30000);
   }
 
   function updateMySets(selectedDJ) {
@@ -1043,7 +1122,7 @@
     const addAllBtn = document.getElementById("add-all-btn");
     list.innerHTML = "";
 
-    if (!selectedDJ) { box.classList.remove("show"); return; }
+    if (!selectedDJ) { box.classList.remove("show"); clearInterval(countdownTimer); return; }
     box.classList.add("show");
 
     const tonightKey = currentNightKey();
@@ -1051,6 +1130,8 @@
     const upcoming = mine.filter(s => nightKey(s) >= tonightKey);
     const first = selectedDJ.split(/\s+/)[0];
 
+    document.getElementById("countdown").textContent = "";
+    clearInterval(countdownTimer);
     if (mine.length === 0) {
       msg.textContent = `Nothing on this month yet, ${first}. Make sure your availability's in 👀`;
       addAllBtn.style.display = "none";
@@ -1068,6 +1149,7 @@
       list.appendChild(li);
     });
     addAllBtn.style.display = "inline-flex";
+    startCountdown(upcoming);
     addAllBtn.onclick = () => {
       const vevents = upcoming.map(s => buildVevent(s, selectedDJ, currentEmailMap[selectedDJ])).filter(Boolean);
       downloadIcs(`LKF-Bar-${slugify(selectedDJ)}-all-sets.ics`, vevents);
@@ -1136,7 +1218,7 @@
     const syncLine = document.getElementById("sync-line");
     content.style.display = "none";
     statusMsg.style.display = "block";
-    statusMsg.innerHTML = `<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading ${esc(monthLabel)}…`;
+    statusMsg.innerHTML = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Loading ${esc(monthLabel)}…`;
 
     const rosterRows = await fetchCsvBySheetName(ROSTER_SHEET_PREFIX + monthLabel);
     if (token !== loadToken) return; // a newer month was picked meanwhile
