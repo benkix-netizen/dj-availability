@@ -10,7 +10,9 @@
     PromoAnton: CDN + "anton@5.1.0/files/anton-latin-400-normal.woff2",
     PromoBarlow: CDN + "barlow-condensed@5.1.0/files/barlow-condensed-latin-600-normal.woff2",
     PromoSerif: CDN + "playfair-display@5.1.0/files/playfair-display-latin-700-normal.woff2",
-    PromoSerifLight: CDN + "playfair-display@5.1.0/files/playfair-display-latin-400-normal.woff2"
+    PromoSerifLight: CDN + "playfair-display@5.1.0/files/playfair-display-latin-400-normal.woff2",
+    PromoSerifItalic: CDN + "playfair-display@5.1.0/files/playfair-display-latin-700-italic.woff2",
+    PromoSerifBlack: CDN + "playfair-display@5.1.0/files/playfair-display-latin-900-normal.woff2"
   };
   var LABEL = "PromoBarlow, 'Arial Narrow', 'Segoe UI', sans-serif";
   var CJK = "'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif";
@@ -18,17 +20,22 @@
   var M = 72; // outer margin
 
   // Brand looks, taken from the venues' own logos.
-  // LKF Bar & Karaoke: red square, white high-contrast serif "LKF".
+  // LKF Bar & Karaoke: red square, white high-contrast serif "LKF" -- here as
+  // a Hong Kong poster: neon border + 香港 sign, black ticket tags, giant wordmark.
   // Discovery: outlined 炭所 box, glowing like the neon signs on their shopfront.
   var VENUES = {
     lkf: {
-      fonts: ["PromoSerif", "PromoSerifLight", "PromoBarlow"],
-      display: "PromoSerif, 'Bodoni 72', Didot, Georgia, serif",
+      brand: "lkf",
+      fonts: ["PromoSerifBlack", "PromoSerifItalic", "PromoSerifLight", "PromoBarlow"],
+      display: "PromoSerifBlack, 'Bodoni 72', Didot, Georgia, serif",
       displayCase: up,
-      bg: "#cb271b", shade: "#7d1209", ink: "#ffffff", accent: "#ffffff", muted: "#ffc9c2",
-      rule: "#ffffff", grain: 0.13, distress: false
+      neonFrame: true, sign: "#ffd36b", tags: true, tagBg: "#140302", bigMark: true, italicTimes: true,
+      bg: "#c2231a", shade: "#4a0703", ink: "#ffffff", accent: "#ffffff", muted: "#ffc9c2",
+      rule: "#ffffff", grain: 0.13, distress: false,
+      closeLast: true // last DJ plays until the room empties
     },
     disc: {
+      brand: "disc",
       fonts: ["PromoAnton", "PromoBarlow"],
       display: "PromoAnton, Impact, 'Arial Narrow', sans-serif",
       displayCase: up, neon: true,
@@ -38,6 +45,14 @@
   };
 
   var loaded = {}, fontCss = {}, ctx = null;
+
+  // Date label on a black ticket tag (poster look) or plain.
+  function tag(xp, y, size, fill, text, V, extra) {
+    if (!V.tags) return label(xp, y, size, fill, text, extra);
+    var w = measure(text.replace(/&amp;/g, "&"), LABEL, size) + Math.round(size * 0.16) * text.length;
+    return '<rect x="' + Math.round(xp - 12) + '" y="' + Math.round(y - size * 0.92) + '" width="' + Math.round(w + 24) + '" height="' + Math.round(size * 1.3) + '" fill="' + V.tagBg + '" transform="rotate(-1.5 ' + xp + " " + y + ')"/>' +
+      label(xp, y, size, "#ffffff", text, extra);
+  }
 
   // Fetched only when someone makes a card (~20KB a font). If the CDN is
   // unreachable the card still renders with system fallbacks.
@@ -100,6 +115,14 @@
     return out;
   }
 
+  // Last set of the night reads "12AM–CLOSE" (the DJ plays until people leave).
+  function withClose(slots, V) {
+    if (!V.closeLast || !slots.length) return slots;
+    var last = slots[slots.length - 1];
+    last.setTime = String(last.setTime).split(/\s*[–-]\s*/)[0] + " – close";
+    return slots;
+  }
+
   // ---- venue marks ----
   // LKF: the wordmark set in type -- "LKF" serif over spaced "BAR & KARAOKE".
   function lkfMark(V) {
@@ -128,11 +151,7 @@
     if (V.distress) inner = roughen(inner, V);
     if (V.neon) inner = inner.split('font-family="' + V.display + '"').join('font-family="' + V.display + '" filter="url(#neonText)"');
     var dy = bottom ? Math.max(0, Math.round((H - M - 90 - bottom) / 2)) : 0;
-    var bgArt = V.key === "lkf"
-      ? '<rect width="' + W + '" height="' + H + '" fill="url(#vign)"/>' +
-        t(W + 40, H * 0.62, H * 0.42, "PromoSerifLight, Didot, Georgia, serif", "none", "LKF",
-          ' text-anchor="end" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2.5"')
-      : '<rect width="' + W + '" height="' + H + '" fill="url(#glowA)"/>';
+    var bgArt = V.brand === "lkf" ? '<rect width="' + W + '" height="' + H + '" fill="url(#vign)"/>' + lkfArt(V, W, H) : '<rect width="' + W + '" height="' + H + '" fill="url(#glowA)"/>';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">' +
       "<defs><style>" + V.css + "</style>" +
       '<radialGradient id="vign" cx="0.5" cy="0.45" r="0.85"><stop offset="0.55" stop-color="' + V.shade + '" stop-opacity="0"/><stop offset="1" stop-color="' + V.shade + '" stop-opacity="0.55"/></radialGradient>' +
@@ -141,11 +160,13 @@
       // Worn-print erosion: knocks small speckles out of the lettering.
       '<filter id="rough" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.6" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -30 0 0 0 21.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>' +
       '<filter id="neonText" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood flood-color="' + V.accent + '" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<filter id="glowW" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+      '<filter id="glowY" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       "</defs>" +
       '<rect width="' + W + '" height="' + H + '" fill="' + V.bg + '"/>' +
       bgArt +
       "<g>" +
-      (V.key === "lkf" ? lkfMark(V) : discMark(V)) +
+      (V.brand === "lkf" ? lkfMark(V) : discMark(V)) +
       label(W - M, M + 40, 26, V.muted, x(kicker), ' text-anchor="end"') +
       '<g transform="translate(0,' + dy + ')">' + inner + "</g>" +
       label(M, H - M + 6, 30, V.accent, "LINEUP ↗ LINK IN BIO") +
@@ -154,12 +175,33 @@
       "</svg>";
   }
 
+  function lkfArt(V, W, H) {
+    var serif = "PromoSerifLight, Didot, Georgia, serif";
+    var art = "";
+    // Giant wordmark bleeding off the bottom edge.
+    if (V.bigMark) art += t(W + 30, H + H * 0.1, H * 0.5, serif, V.tagBg, "LKF", ' text-anchor="end" opacity="0.26"');
+    // Neon tube border, like the signs in the bar.
+    if (V.neonFrame) art += '<rect x="26" y="26" width="' + (W - 52) + '" height="' + (H - 52) + '" rx="30" fill="none" stroke="#ffffff" stroke-width="3" filter="url(#glowW)"/>';
+    return art;
+  }
+
+  // Vertical 香港 neon sign, sized to sit beside a headline.
+  function hkSign(V, right, top, h) {
+    var w = Math.round(h * 0.45), xL = right - w, c = Math.round(w * 0.66);
+    return '<g filter="url(#glowY)"><rect x="' + xL + '" y="' + Math.round(top) + '" width="' + w + '" height="' + Math.round(h) + '" rx="' + Math.round(w * 0.17) + '" fill="none" stroke="' + V.sign + '" stroke-width="4"/>' +
+      t(xL + w / 2, top + h * 0.43, c, CJK, "none", "香", ' text-anchor="middle" stroke="' + V.sign + '" stroke-width="2.4"') +
+      t(xL + w / 2, top + h * 0.86, c, CJK, "none", "港", ' text-anchor="middle" stroke="' + V.sign + '" stroke-width="2.4"') + "</g>";
+  }
+
   // Big headline under the header. Returns { svg, bottom }.
   function headline(V, W, top, kicker, title, maxSize) {
-    var size = fit(title, V.display, W - 2 * M - 40, maxSize, 60);
+    var signW = V.sign ? 130 : 0;
+    var size = fit(title, V.display, W - 2 * M - 40 - signW, maxSize, 60);
     var y = top + 40;
-    var svg = label(M, y, 34, V.accent, x(kicker));
-    y += size * (V.key === "lkf" ? 1.05 : 0.98);
+    var svg = tag(M, y, 34, V.accent, x(kicker), V);
+    // Sign spans from the kicker down to the headline's baseline.
+    if (signW) svg += hkSign(V, W - M, y - 30, Math.min(230, size * 1.05 + 30));
+    y += size * (V.brand === "lkf" ? 1.05 : 0.98);
     svg += t(M - 4, y, size, V.display, V.ink, x(title));
     return { svg: svg, bottom: y + 30 };
   }
@@ -173,7 +215,7 @@
 
   // ---- card types ----
   function weekCard(V, W, H, d) {
-    var nights = d.nights.map(function (n) { return { day: n.day, dateLabel: n.dateLabel, slots: mergeRuns(n.slots) }; });
+    var nights = d.nights.map(function (n) { return { day: n.day, dateLabel: n.dateLabel, slots: withClose(mergeRuns(n.slots), V) }; });
     var first = dateBits(nights[0].dateLabel), last = dateBits(nights[nights.length - 1].dateLabel);
     var range = nights.length === 1 ? first.d + " " + first.m
       : first.m === last.m ? first.d + "–" + last.d + " " + last.m : first.d + " " + first.m + "–" + last.d + " " + last.m;
@@ -181,21 +223,23 @@
     var top = h.bottom + 40, bottom = H - M - 90;
     var slots = nights.reduce(function (n, g) { return n + g.slots.length; }, 0);
     var timeW = 40 + Math.max.apply(null, nights.map(function (n) { return Math.max.apply(null, n.slots.map(function (s) { return measure(shortTime(s.setTime), LABEL, 32) + 5 * shortTime(s.setTime).length; })); }));
-    var headH = 56, gap = 40, lead = V.key === "lkf" ? 1.2 : 1.1;
+    var headH = 56, gap = 40, lead = V.brand === "lkf" ? 1.2 : 1.1;
     var size = Math.max(40, Math.min(180, (bottom - top - nights.length * headH - (nights.length - 1) * gap) / (slots * lead)));
     var y = top, out = "";
     nights.forEach(function (n, i) {
       if (i) y += gap;
       var db = dateBits(n.dateLabel);
       y += 34;
-      out += label(M, y, 32, V.accent, up(n.day) + " · " + db.d + " " + db.m);
+      out += tag(M, y, 32, V.accent, up(n.day) + " · " + db.d + " " + db.m, V);
       y += headH - 34;
       n.slots.forEach(function (s) {
         var nm = s.assignedDJ ? V.displayCase(s.assignedDJ) : "TBA";
         var sz = Math.min(size, fit(nm, V.display, W - 2 * M - timeW, size, 28));
         y += size * lead;
         out += nameText(M, y - (size - sz) * 0.1, sz, s.assignedDJ, V);
-        out += label(W - M, y - 4, 32, V.muted, x(shortTime(s.setTime)), ' text-anchor="end"');
+        out += V.italicTimes
+          ? t(W - M, y - 6, 40, "PromoSerifItalic, Georgia, serif", V.muted, x(shortTime(s.setTime).toLowerCase()), ' text-anchor="end"')
+          : label(W - M, y - 4, 32, V.muted, x(shortTime(s.setTime)), ' text-anchor="end"');
       });
     });
     return frame(V, W, H, d.monthLabel ? up(d.monthLabel) : "", h.svg + out, y);
@@ -211,7 +255,7 @@
     });
     var top = h.bottom + 30, bottom = H - M - 80;
     var rowH = Math.max(40, Math.min(140, (bottom - top) / Math.max(rows.length, 1)));
-    var size = rowH * (V.key === "lkf" ? 0.62 : 0.74), dateW = rowH * 2.2 + 20;
+    var size = rowH * (V.brand === "lkf" ? 0.62 : 0.74), dateW = rowH * 2.2 + 20;
     var y = top, out = "";
     rows.forEach(function (r) {
       y += rowH;
@@ -230,7 +274,7 @@
     var n = d.night, db = dateBits(n.dateLabel);
     var title = d.isTonight ? "TONIGHT" : up(n.day);
     var h = headline(V, W, M + 150, up(n.day) + " " + db.d + " " + db.m, title, H > 1500 ? 280 : 210);
-    var slots = mergeRuns(n.slots);
+    var slots = withClose(mergeRuns(n.slots), V);
     var top = h.bottom + 50, bottom = H - M - 90, timeH = 52;
     var size = Math.max(60, Math.min(250, (bottom - top - slots.length * timeH) / (slots.length * 1.05)));
     var y = top - 20, out = "";
@@ -247,12 +291,20 @@
 
   function djCard(V, W, H, d) {
     var name = V.displayCase(d.dj);
-    var size = fit(name, V.display, W - 2 * M - 40, H > 1500 ? 320 : 240, 90);
+    var signW = V.sign ? 130 : 0;
+    var size = fit(name, V.display, W - 2 * M - 40 - signW, H > 1500 ? 320 : 240, 90);
     var y = M + 150 + 40;
-    var svg = label(M, y, 34, V.accent, "CATCH ME LIVE");
-    y += size * (V.key === "lkf" ? 1.05 : 1.0);
+    var svg = tag(M, y, 34, V.accent, "CATCH ME LIVE", V);
+    if (signW) svg += hkSign(V, W - M, y - 30, Math.min(230, size * 1.02 + 30));
+    y += size * (V.brand === "lkf" ? 1.05 : 1.0);
     svg += t(M - 6, y, size, V.display, V.ink, x(name));
-    var sets = mergeRuns(d.sets).slice(0, 8);
+    var sets = mergeRuns(d.sets).map(function (s) {
+      // Ends the night? Then it runs to close.
+      var night = (d.allSlots || []).filter(function (o) { return !o.closed && o.dateLabel === s.dateLabel; });
+      var lastNight = night[night.length - 1];
+      if (V.closeLast && lastNight && lastNight.assignedDJ === s.assignedDJ) s.setTime = String(s.setTime).split(/\s*[–-]\s*/)[0] + " – close";
+      return s;
+    }).slice(0, 8);
     var top = y + 50, bottom = H - M - 90;
     var rowH = Math.max(70, Math.min(130, (bottom - top) / Math.max(sets.length, 1)));
     var ry = top;

@@ -775,7 +775,7 @@
       if (!dj) return null;
       const sets = slots.filter(s => !s.closed && s.assignedDJ === dj && nightKey(s) >= tk);
       if (!sets.length) return { error: `No upcoming sets for ${dj} in ${monthLabel}.` };
-      return { dj, sets, monthLabel };
+      return { dj, sets, monthLabel, allSlots: slots };
     }, () => `${slugify(document.getElementById("dj-picker").value || "dj")}-${slugify(monthLabel)}`);
     add("Whole month", "cal-btn small quiet", "month", { nights, monthLabel }, `${slugify(monthLabel)}-whole-month`);
     weeks.forEach((w, i) => {
