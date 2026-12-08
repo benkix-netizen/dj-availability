@@ -191,6 +191,12 @@
   .promo-section .promo-inner { padding: 0 16px 16px; }
   .promo-section p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
   .promo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .promo-format { display: flex; gap: 6px; margin-bottom: 12px; }
+  .fmt-btn {
+    min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--mint); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .fmt-btn[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--card-deep); }
   .promo-btn-dates { opacity: 0.75; font-weight: 500; }
 
   @media (max-width: 480px) {
@@ -235,6 +241,7 @@
   }
   @media (prefers-reduced-motion: reduce) { .day-card.pre { opacity: 1; transform: none; } }
 </style>
+<script src="promo-cards.js" defer></script>
 </head>
 <body>
   <div class="page-wrap">
@@ -279,7 +286,11 @@
       <details class="promo-section" id="promo-section">
         <summary>📸 Promo cards for socials</summary>
         <div class="promo-inner">
-          <p>Story-sized lineup images (1080×1920). Closed nights and empty slots are left off.</p>
+          <p>Lineup images ready for Instagram. Closed nights are left off.</p>
+          <div class="promo-format" role="group" aria-label="Card size">
+            <button type="button" class="fmt-btn" data-fmt="story" aria-pressed="true">Story 9:16</button>
+            <button type="button" class="fmt-btn" data-fmt="post" aria-pressed="false">Post 4:5</button>
+          </div>
           <div class="promo-buttons" id="promo-buttons"></div>
           <p class="sent-note" id="promo-status" aria-live="polite" style="margin-top:10px"></p>
         </div>
@@ -703,188 +714,76 @@
     return weeks;
   }
 
-  // 1080x1920 (Instagram Story). System fonts on purpose: custom fonts inside
-  // an SVG often fail to load when rasterized via <img>+canvas.
-  function buildStorySvg(weekNights, weekLabel, monthLabel) {
-    const W = 1080, H = 1920;
-    const lines = [];
-    let y = 490;
-
-    weekNights.forEach(night => {
-      lines.push(`<text x="90" y="${y}" font-family="Georgia, serif" font-weight="700" font-size="46" fill="#FFD700">${escapeXml(night.day)}, ${escapeXml(night.dateLabel)}</text>`);
-      y += 20;
-      lines.push(`<line x1="90" y1="${y}" x2="990" y2="${y}" stroke="#2a5a3a" stroke-width="2"/>`);
-      y += 56;
-      night.slots.forEach(slot => {
-        const djName = slot.assignedDJ || "TBA";
-        const djColor = slot.assignedDJ ? "#ffffff" : "#8fb39d";
-        const djStyle = slot.assignedDJ ? "" : ' font-style="italic"';
-        lines.push(`<text x="90" y="${y}" font-family="Segoe UI, sans-serif" font-size="32" fill="#a8d4b8">${escapeXml(slot.setTime)}</text>`);
-        lines.push(`<text x="990" y="${y}" text-anchor="end" font-family="Segoe UI, sans-serif" font-weight="700" font-size="34" fill="${djColor}"${djStyle}>${escapeXml(djName)}</text>`);
-        y += 62;
-      });
-      y += 56;
-    });
-
-    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="storyBg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0a0f0c"/>
-          <stop offset="100%" stop-color="#020302"/>
-        </linearGradient>
-      </defs>
-      <rect width="${W}" height="${H}" fill="url(#storyBg)"/>
-      <g stroke="#FFD700" stroke-width="3" fill="none" opacity="0.85">
-        <path d="M 50 170 V 90 Q 50 60 80 60 H 160"/>
-        <path d="M 920 60 H 1000 Q 1030 60 1030 90 V 170"/>
-        <path d="M 1030 ${H - 170} V ${H - 90} Q 1030 ${H - 60} 1000 ${H - 60} H 920"/>
-        <path d="M 160 ${H - 60} H 80 Q 50 ${H - 60} 50 ${H - 90} V ${H - 170}"/>
-      </g>
-      <text x="540" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" letter-spacing="6" fill="#FFD700">LKF BAR</text>
-      <text x="540" y="290" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="72" fill="#ffffff">${escapeXml(monthLabel)}</text>
-      <text x="540" y="360" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="34" letter-spacing="4" fill="#FFD700">${escapeXml(weekLabel.toUpperCase())}</text>
-      <line x1="440" y1="410" x2="640" y2="410" stroke="#FFD700" stroke-width="2"/>
-      ${lines.join("\n      ")}
-      <text x="540" y="${H - 90}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="24" fill="#a8d4b8">Full roster: benkix-netizen.github.io/dj-availability/roster.html</text>
-    </svg>`;
-  }
-
-  // Whole-month promo card, 2 columns of weeks. Unassigned slots are
-  // skipped (public lineup card, not an ops document).
-  function buildMonthStorySvg(weeksIn, monthLabel) {
-    const W = 1080, H = 1920;
-    const weeks = weeksIn.map(w => w.nights);
-
-    const top = 400, bottom = H - 140;
-    const mid = Math.ceil(weeks.length / 2);
-    const columns = [weeks.slice(0, mid), weeks.slice(mid)];
-    const colX = [90, 610];
-    const WEEK_LABEL_UNITS = 1;
-    const NIGHT_HEADER_UNITS = 1.1;
-
-    const units = columns.map(colWeeks => colWeeks.reduce((sum, week) => {
-      const rows = week.reduce((s, n) => s + Math.max(n.slots.filter(sl => sl.assignedDJ).length, 1), 0);
-      return sum + WEEK_LABEL_UNITS + rows + week.length * NIGHT_HEADER_UNITS;
-    }, 0));
-    const rowH = Math.max(22, Math.min(46, (bottom - top) / Math.max(...units, 1)));
-    const dateSize = rowH * 0.62;
-    const rowSize = rowH * 0.4;
-    const weekLabelSize = rowH * 0.34;
-
-    const lines = [];
-    columns.forEach((colWeeks, ci) => {
-      let y = top;
-      const x = colX[ci];
-      colWeeks.forEach((week, wi) => {
-        const weekNum = weeksIn[ci * mid + wi].week || (ci * mid + wi + 1);
-        lines.push(`<text x="${x}" y="${y}" font-family="Segoe UI, sans-serif" font-weight="700" font-size="${weekLabelSize}" letter-spacing="3" fill="#FFD700" opacity="0.75">WEEK ${weekNum}</text>`);
-        y += dateSize;
-        week.forEach(night => {
-          lines.push(`<text x="${x}" y="${y}" font-family="Georgia, serif" font-weight="700" font-size="${dateSize}" fill="#FFD700">${escapeXml(night.day)}, ${escapeXml(night.dateLabel)}</text>`);
-          y += dateSize * 0.85;
-          const assigned = night.slots.filter(s => s.assignedDJ);
-          const rows = assigned.length ? assigned.map(s => ({ time: s.setTime, name: s.assignedDJ })) : [{ time: "", name: "Lineup TBA" }];
-          rows.forEach(row => {
-            const isTba = row.name === "Lineup TBA";
-            const timeSpan = row.time ? `<tspan fill="#a8d4b8" font-size="${rowSize * 0.85}">${escapeXml(row.time)}</tspan><tspan fill="#4a4a3a">  ·  </tspan>` : "";
-            const nameSpan = `<tspan fill="${isTba ? "#8fb39d" : "#ffffff"}" font-weight="700"${isTba ? ' font-style="italic"' : ""}>${escapeXml(row.name)}</tspan>`;
-            lines.push(`<text x="${x}" y="${y}" font-family="Segoe UI, sans-serif" font-size="${rowSize}">${timeSpan}${nameSpan}</text>`);
-            y += rowH;
-          });
-          y += rowH * 0.25;
-        });
-        y += rowH * 0.2;
-      });
-    });
-
-    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="storyBgMonth" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0a0f0c"/>
-          <stop offset="100%" stop-color="#020302"/>
-        </linearGradient>
-      </defs>
-      <rect width="${W}" height="${H}" fill="url(#storyBgMonth)"/>
-      <g stroke="#FFD700" stroke-width="3" fill="none" opacity="0.85">
-        <path d="M 50 170 V 90 Q 50 60 80 60 H 160"/>
-        <path d="M 920 60 H 1000 Q 1030 60 1030 90 V 170"/>
-        <path d="M 1030 ${H - 170} V ${H - 90} Q 1030 ${H - 60} 1000 ${H - 60} H 920"/>
-        <path d="M 160 ${H - 60} H 80 Q 50 ${H - 60} 50 ${H - 90} V ${H - 170}"/>
-      </g>
-      <text x="540" y="180" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="28" letter-spacing="6" fill="#FFD700">LKF BAR</text>
-      <text x="540" y="290" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="72" fill="#ffffff">${escapeXml(monthLabel)}</text>
-      <line x1="440" y1="340" x2="640" y2="340" stroke="#FFD700" stroke-width="2"/>
-      <line x1="565" y1="${top}" x2="565" y2="${bottom}" stroke="#3a3a2a" stroke-width="1"/>
-      ${lines.join("\n      ")}
-      <text x="540" y="${H - 90}" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="24" fill="#a8d4b8">Full roster: benkix-netizen.github.io/dj-availability/roster.html</text>
-    </svg>`;
-  }
-
-  // Renders the SVG to a PNG, then shares it (phones: straight to the share
-  // sheet / Photos) or downloads it (desktop). Reports progress and failure
-  // on screen instead of only in the console.
-  function saveStoryPng(svgString, filename, btn) {
-    const statusEl = document.getElementById("promo-status");
-    const original = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Making card…';
-    const done = msg => { btn.disabled = false; btn.innerHTML = original; statusEl.textContent = msg || ""; };
-
-    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(svgBlob);
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080; canvas.height = 1920;
-      canvas.getContext("2d").drawImage(img, 0, 0, 1080, 1920);
-      URL.revokeObjectURL(url);
-      canvas.toBlob(async blob => {
-        if (!blob) { done("Couldn't make that card. Try again?"); return; }
-        const file = new File([blob], filename, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
-          try { await navigator.share({ files: [file] }); done("Card ready ✅"); return; }
-          catch (e) { if (e && e.name === "AbortError") { done(""); return; } }
-        }
-        const pngUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = pngUrl; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
-        done("Card saved ✅");
-      }, "image/png");
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); done("Couldn't make that card. Try again?"); };
-    img.src = url;
-  }
+  // Look of this venue's promo cards (see promo-cards.js).
+  const PROMO_VENUE = "lkf";
+  let promoFormat = storeGet("promo-format") === "post" ? "post" : "story";
 
   function initPromoButtons(slots, monthLabel) {
     const container = document.getElementById("promo-buttons");
+    const status = document.getElementById("promo-status");
     container.innerHTML = "";
-    document.getElementById("promo-status").textContent = "";
+    status.textContent = "";
     const nights = groupSlotsByNight(slots);
     const weeks = groupNightsByWeek(nights);
     document.getElementById("promo-section").style.display = nights.length ? "" : "none";
     if (!nights.length) return;
 
-    const monthBtn = document.createElement("button");
-    monthBtn.className = "cal-btn small";
-    monthBtn.innerHTML = `<i class="ti ti-photo-down" aria-hidden="true"></i> Whole month`;
-    monthBtn.onclick = () => saveStoryPng(buildMonthStorySvg(weeks, monthLabel), `LKF-Bar-${slugify(monthLabel)}-whole-month.png`, monthBtn);
-    container.appendChild(monthBtn);
+    document.querySelectorAll("[data-fmt]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.fmt === promoFormat));
+      b.onclick = () => {
+        promoFormat = b.dataset.fmt;
+        storeSet("promo-format", promoFormat);
+        document.querySelectorAll("[data-fmt]").forEach(o => o.setAttribute("aria-pressed", String(o === b)));
+      };
+    });
 
-    weeks.forEach((w, i) => {
-      const weekNights = w.nights;
-      const label = `Week ${w.week || i + 1}`;
-      const first = weekNights[0].dateLabel;
-      const last = weekNights[weekNights.length - 1].dateLabel;
-      const dateRange = first === last ? first : `${first} – ${last}`;
-      const filenameDates = first === last ? slugify(first) : `${slugify(first)}-to-${slugify(last)}`;
-
+    const add = (html, cls, type, data, fileBase) => {
       const btn = document.createElement("button");
-      btn.className = "cal-btn small quiet";
-      btn.innerHTML = `<i class="ti ti-photo-down" aria-hidden="true"></i> ${label} <span class="promo-btn-dates">(${esc(dateRange)})</span>`;
-      btn.onclick = () => saveStoryPng(buildStorySvg(weekNights, label, monthLabel), `LKF-Bar-${slugify(monthLabel)}-${filenameDates}.png`, btn);
+      btn.type = "button";
+      btn.className = cls;
+      btn.innerHTML = `<i class="ti ti-photo-down" aria-hidden="true"></i> ${html}`;
+      btn.onclick = async () => {
+        const d = typeof data === "function" ? data() : data;
+        if (!d) { status.textContent = "Pick your name up top first 👆"; return; }
+        if (d.error) { status.textContent = d.error; return; }
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Making card…';
+        status.textContent = "";
+        try {
+          const svg = await PromoCards.card(type, PROMO_VENUE, d, promoFormat);
+          await PromoCards.save(svg, `LKF-Bar-${typeof fileBase === "function" ? fileBase() : fileBase}-${promoFormat}.png`, promoFormat, status);
+        } catch (e) {
+          status.textContent = "Couldn't make that card. Try again?";
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = original;
+        }
+      };
       container.appendChild(btn);
+    };
+
+    const tk = currentNightKey();
+    const next = nights.find(n => nightKey(n.slots[0]) >= tk);
+    if (next) {
+      const isTonight = nightKey(next.slots[0]) === tk;
+      add(isTonight ? "Tonight 🔥" : `Next up <span class="promo-btn-dates">(${esc(next.day.slice(0, 3))} ${esc(next.dateLabel)})</span>`,
+        "cal-btn small", "tonight", { night: next, isTonight }, isTonight ? "tonight" : slugify(next.dateLabel));
+    }
+    add("My card 🎧", "cal-btn small", "dj", () => {
+      const dj = document.getElementById("dj-picker").value;
+      if (!dj) return null;
+      const sets = slots.filter(s => !s.closed && s.assignedDJ === dj && nightKey(s) >= tk);
+      if (!sets.length) return { error: `No upcoming sets for ${dj} in ${monthLabel}.` };
+      return { dj, sets, monthLabel, allSlots: slots };
+    }, () => `${slugify(document.getElementById("dj-picker").value || "dj")}-${slugify(monthLabel)}`);
+    add("Whole month", "cal-btn small quiet", "month", { nights, monthLabel }, `${slugify(monthLabel)}-whole-month`);
+    weeks.forEach((w, i) => {
+      const first = w.nights[0].dateLabel, last = w.nights[w.nights.length - 1].dateLabel;
+      const label = `Week ${w.week || i + 1}`;
+      add(`${label} <span class="promo-btn-dates">(${esc(first === last ? first : first + " – " + last)})</span>`,
+        "cal-btn small quiet", "week", { nights: w.nights, label, monthLabel },
+        first === last ? slugify(first) : `${slugify(first)}-to-${slugify(last)}`);
     });
   }
 
