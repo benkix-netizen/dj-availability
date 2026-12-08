@@ -160,7 +160,46 @@
     .sent-list .ans-yes { color: var(--yes); font-weight: 700; }
     .sent-list .ans-maybe { color: var(--gold); font-weight: 700; }
     .confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  </style>
+  
+  /* ---- effects: all motion switches off under reduced-motion ---- */
+  .eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 15px; vertical-align: -2px; margin-right: 6px; }
+  .eq i { width: 4px; height: 100%; background: var(--gold); border-radius: 2px; transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -0.3s; }
+  .eq i:nth-child(3) { animation-delay: -0.6s; }
+  .eq.sm { height: 12px; gap: 2px; margin: 0 0 0 6px; }
+  .eq.sm i { width: 3px; }
+  @keyframes eq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+  .neon { animation: neon 1.8s ease-out 1 both; }
+  @keyframes neon {
+    0% { opacity: 0.15; } 8% { opacity: 1; } 12% { opacity: 0.3; } 18% { opacity: 1; } 24% { opacity: 0.55; }
+    30%, 100% { opacity: 1; text-shadow: 0 0 6px rgba(255, 215, 0, 0.55), 0 0 18px rgba(255, 215, 0, 0.3); }
+  }
+  .has-embers { position: relative; overflow: hidden; }
+  .embers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .embers i {
+    position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%;
+    background: #ffb347; box-shadow: 0 0 6px 2px rgba(255, 140, 66, 0.7);
+    opacity: 0; animation: ember 5s linear infinite;
+  }
+  @keyframes ember {
+    0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 0.9; }
+    100% { transform: translate(var(--dx, 10px), -170px); opacity: 0; }
+  }
+  .tog[aria-pressed="true"] { animation: pop 0.28s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .progress-track { position: absolute; left: 0; right: 0; top: -1px; height: 3px; }
+  .progress-fill { height: 100%; width: 0; background: var(--gold); box-shadow: 0 0 8px rgba(255, 215, 0, 0.8); transition: width 0.35s ease-out; }
+  .submit-btn .eq i { background: var(--on-gold); }
+  .submit-btn.ready { animation: ready 1.8s ease-in-out infinite; }
+  @keyframes ready { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); } 50% { box-shadow: 0 0 20px 3px rgba(255, 215, 0, 0.55); } }
+  .banner-wrap { position: relative; }
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+  @media (prefers-reduced-motion: reduce) {
+    .eq i, .neon, .live-dot, .tog, .submit-btn.ready { animation: none !important; }
+    .embers { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
+</style>
 </head>
 <body>
 
@@ -169,13 +208,13 @@
   <div class="form-wrap">
     <div class="intro">
       <div>
-        <h1>LKF Bar · Your availability</h1>
+        <h1 class="neon">LKF Bar · Your availability</h1>
         <p id="intro-days">Tell Buttons which nights you can play 🎧</p>
       </div>
       <a class="roster-link" href="roster.html"><i class="ti ti-calendar-event" aria-hidden="true"></i> See the roster</a>
     </div>
 
-    <p class="status" id="loading-msg" aria-live="polite"><i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading the nights…</p>
+    <p class="status" id="loading-msg" aria-live="polite"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Loading the nights…</p>
 
     <div id="form-view" style="display:none">
       <p class="quote-line" id="monthly-quote"></p>
@@ -232,6 +271,7 @@
   </div>
 
   <div class="send-bar" id="send-bar">
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
     <div class="send-inner">
       <span class="progress" id="progress" aria-live="polite"></span>
       <button class="submit-btn" id="submit-btn" type="button" onclick="submitForm()">
@@ -491,6 +531,8 @@
       const vals = Object.keys(nightMeta).map(k => answers()[k]);
       const done = vals.filter(Boolean).length;
       $("progress").textContent = vals.length ? `${done}/${vals.length} answered` : "";
+      $("progress-fill").style.width = vals.length ? `${(done / vals.length) * 100}%` : "0";
+      $("submit-btn").classList.toggle("ready", vals.length > 0 && done === vals.length);
       $("send-bar").classList.toggle("show", vals.length > 0 && $("form-view").style.display !== "none");
     }
 
@@ -577,7 +619,7 @@
       const submitBtn = $("submit-btn");
       const errBanner = $("err-banner");
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Sending…';
+      submitBtn.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Sending…';
       errBanner.classList.remove("show");
       try {
         // text/plain body (no CORS preflight); doPost() replies
@@ -619,6 +661,45 @@
       $("confirm-view").style.display = "block";
       window.scrollTo({ top: 0 });
       $("confirm-view").focus({ preventScroll: true });
+      celebrate();
+    }
+
+    // Burst on "Locked in". Tiny canvas, removes itself when done.
+    const FX = { colors: ["#FFD700", "#fff3a6", "#7fd4a0", "#ffffff"], shape: "confetti", count: 130, speed: 14, spread: 1.7, gravity: 0.35, fade: 0.007 };
+    function celebrate() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const cv = document.createElement("canvas");
+      cv.className = "confetti"; cv.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cv);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      const ctx = cv.getContext("2d");
+      ctx.scale(dpr, dpr);
+      const parts = Array.from({ length: FX.count }, () => {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * FX.spread, v = FX.speed * (0.5 + Math.random());
+        return { x: W / 2 + (Math.random() - 0.5) * 80, y: H * 0.38, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+          r: 2 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+          c: FX.colors[Math.floor(Math.random() * FX.colors.length)], life: 1 };
+      });
+      let last = performance.now();
+      (function frame(t) {
+        const dt = Math.min((t - last) / 16.7, 3); last = t;
+        ctx.clearRect(0, 0, W, H);
+        let alive = 0;
+        parts.forEach(p => {
+          p.vy += FX.gravity * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= FX.fade * dt;
+          if (p.life <= 0 || p.y > H + 20) return;
+          alive++;
+          ctx.globalAlpha = p.life; ctx.fillStyle = p.c;
+          if (FX.shape === "spark") {
+            ctx.shadowColor = p.c; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.6, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
+          }
+        });
+        if (alive) requestAnimationFrame(frame); else cv.remove();
+      })(last);
     }
 
     // Keeps name + email; clears only the month picked.
@@ -667,7 +748,7 @@
 
     async function init() {
       const loading = $("loading-msg");
-      loading.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading the nights…';
+      loading.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> Loading the nights…';
       let djNames;
       try {
         [setsByDay, djNames] = await Promise.all([fetchScheduleDefs(), fetchDjRoster()]);
