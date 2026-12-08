@@ -19,7 +19,7 @@
 
   // Brand looks, taken from the venues' own logos.
   // LKF Bar & Karaoke: red square, white high-contrast serif "LKF".
-  // Discovery: rough stencil lettering, outlined 炭所 box, orange flame, olive green.
+  // Discovery: outlined 炭所 box, glowing like the neon signs on their shopfront.
   var VENUES = {
     lkf: {
       fonts: ["PromoSerif", "PromoSerifLight", "PromoBarlow"],
@@ -31,9 +31,9 @@
     disc: {
       fonts: ["PromoAnton", "PromoBarlow"],
       display: "PromoAnton, Impact, 'Arial Narrow', sans-serif",
-      displayCase: up,
-      bg: "#0d0a08", shade: "#000000", glow: "#d56b46", ink: "#f4ece2", accent: "#e07448", muted: "#8fa58a",
-      rule: "#e07448", grain: 0.15, distress: true
+      displayCase: up, neon: true,
+      bg: "#07060a", shade: "#000000", glow: "#3a1a5a", ink: "#ffd27a", accent: "#ff7a3d", muted: "#9fb7ff",
+      rule: "#ff7a3d", grain: 0.1, distress: false
     }
   };
 
@@ -106,7 +106,7 @@
     return t(M - 3, M + 70, 92, "PromoSerifLight, Didot, Georgia, serif", V.ink, "LKF") +
       label(M + 1, M + 108, 22, V.ink, "BAR &amp; KARAOKE");
   }
-  // Discovery: outlined 炭所 box + rough stencil name + flame.
+  // Discovery: outlined 炭所 box + venue name.
   function discMark(V) {
     return '<g transform="translate(' + M + "," + M + ')">' +
       '<rect x="2" y="2" width="70" height="104" fill="none" stroke="' + V.accent + '" stroke-width="4"/>' +
@@ -126,6 +126,7 @@
     // Centre headline + lineup between header and footer so short lineups
     // don't leave a hole in the middle.
     if (V.distress) inner = roughen(inner, V);
+    if (V.neon) inner = inner.split('font-family="' + V.display + '"').join('font-family="' + V.display + '" filter="url(#neonText)"');
     var dy = bottom ? Math.max(0, Math.round((H - M - 90 - bottom) / 2)) : 0;
     var bgArt = V.key === "lkf"
       ? '<rect width="' + W + '" height="' + H + '" fill="url(#vign)"/>' +
@@ -139,6 +140,7 @@
       '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.55"/></filter>' +
       // Worn-print erosion: knocks small speckles out of the lettering.
       '<filter id="rough" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.045 0.6" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -30 0 0 0 21.6" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>' +
+      '<filter id="neonText" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood flood-color="' + V.accent + '" flood-opacity="0.85"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       "</defs>" +
       '<rect width="' + W + '" height="' + H + '" fill="' + V.bg + '"/>' +
       bgArt +
