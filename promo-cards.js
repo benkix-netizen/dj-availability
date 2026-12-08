@@ -25,7 +25,7 @@
   // Discovery: outlined 炭所 box, glowing like the neon signs on their shopfront.
   var VENUES = {
     lkf: {
-      brand: "lkf",
+      brand: "lkf", handle: "@LKFBAR",
       fonts: ["PromoSerifBlack", "PromoSerifItalic", "PromoSerifLight", "PromoBarlow"],
       display: "PromoSerifBlack, 'Bodoni 72', Didot, Georgia, serif",
       displayCase: up,
@@ -35,7 +35,7 @@
       closeLast: true // last DJ plays until the room empties
     },
     disc: {
-      brand: "disc",
+      brand: "disc", handle: "@DISCOVERY_BBQ",
       fonts: ["PromoAnton", "PromoBarlow"],
       display: "PromoAnton, Impact, 'Arial Narrow', sans-serif",
       displayCase: up, neon: true,
@@ -169,7 +169,7 @@
       (V.brand === "lkf" ? lkfMark(V) : discMark(V)) +
       label(W - M, M + 40, 26, V.muted, x(kicker), ' text-anchor="end"') +
       '<g transform="translate(0,' + dy + ')">' + inner + "</g>" +
-      label(M, H - M + 6, 30, V.accent, "LINEUP ↗ LINK IN BIO") +
+      label(M, H - M + 6, 30, V.accent, x(V.handle)) +
       "</g>" +
       '<rect width="' + W + '" height="' + H + '" filter="url(#grain)" opacity="' + V.grain + '"/>' +
       "</svg>";
