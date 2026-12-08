@@ -4,197 +4,262 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LKF Bar — DJ Availability</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #050505;
+      --card: #143d25;
+      --card-deep: #0f2a1a;
+      --line: #2a5a3a;
+      --line-soft: #1e5030;
+      --gold: #FFD700;
+      --mint: #a8d4b8;
+      --muted: #8fb39d;
+      --red: #ff8a8a;
+      --yes: #7fd4a0;
+      --header: #1a4a2e;
+      --on-gold: #0f2a1a;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #050505;
+      background: var(--bg);
       color: #fff;
       min-height: 100vh;
-      padding: 0 0 2rem 0;
+      padding: 0 0 7rem 0;
     }
+    ::selection { background: rgba(255, 215, 0, 0.35); color: #fff; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .banner {
-      width: 100%;
-      max-width: 900px;
-      height: auto;
-      max-height: 280px;
-      object-fit: contain;
-      margin: 0 auto;
-      display: block;
+      width: 100%; max-width: 900px; height: auto; max-height: 280px;
+      object-fit: contain; margin: 0 auto; display: block;
     }
-    .form-wrap {
-      max-width: 620px;
-      margin: 0 auto;
-      padding: 0 1rem;
-    }
-    .header {
-      background: #1a4a2e;
-      padding: 1.25rem 1.75rem;
-      margin-bottom: 1.5rem;
-    }
-    .header h1 {
-      font-size: 20px;
-      font-weight: 700;
-      color: #FFD700;
-      margin: 0 0 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .header p { font-size: 13px; color: #a8d4b8; margin: 0; }
+    @media (max-width: 560px) { .banner { max-height: 150px; object-fit: cover; } }
+    .form-wrap { max-width: 620px; margin: 0 auto; padding: 0 1rem; }
+
+    .intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 1.25rem 0 0.75rem; }
+    .intro h1 { font-size: 20px; font-weight: 800; color: #fff; }
+    .intro p { font-size: 14px; color: var(--mint); margin-top: 4px; line-height: 1.5; }
     .roster-link {
-      display: inline-flex; align-items: center; gap: 6px;
-      margin-top: 10px; font-size: 12px; font-weight: 600;
-      color: #FFD700; text-decoration: none; letter-spacing: 0.3px;
+      display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+      border-radius: 999px; border: 1px solid var(--line);
+      font-size: 14px; font-weight: 600; color: var(--gold); text-decoration: none;
     }
-    .roster-link:hover { text-decoration: underline; }
-    .quote-line {
-      font-size: 13px; font-style: italic; color: #FFD700;
-      text-align: center; margin: 0 0 1.25rem; opacity: 0.9;
-      padding: 0 0.5rem;
-    }
+    .roster-link:hover { border-color: var(--gold); }
+    .quote-line { font-size: 13px; font-style: italic; color: var(--muted); margin: 0 0 1.5rem; }
+
     .field-row { margin-bottom: 1.25rem; }
-    .field-row label {
-      display: block; font-size: 12px; font-weight: 600;
-      color: #FFD700; margin-bottom: 6px;
-      letter-spacing: 0.8px; text-transform: uppercase;
+    .field-row > label, .field-row legend {
+      display: block; font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 6px;
     }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+    fieldset { border: 0; }
     .field-row input, .field-row select {
-      width: 100%; padding: 10px 12px; font-size: 15px;
-      border: 1px solid #2a5a3a; border-radius: 8px;
-      background: #143d25; color: #fff; font-family: inherit; outline: none;
+      width: 100%; min-height: 48px; padding: 10px 14px; font-size: 16px;
+      border: 1px solid var(--line); border-radius: 10px;
+      background: var(--card); color: #fff; font-family: inherit;
     }
-    .field-row input::placeholder { color: #4a7a5a; }
-    .field-row input:focus, .field-row select:focus { border-color: #FFD700; }
-    .field-row select { appearance: none; -webkit-appearance: none; }
-    .month-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .field-row input::placeholder { color: var(--muted); }
+    .field-row input:focus-visible, .field-row select:focus-visible { border-color: var(--gold); }
+    .field-row input[aria-invalid="true"], .field-row select[aria-invalid="true"] { border-color: var(--red); }
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px;
+      border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+      transform: translateY(-70%) rotate(45deg); pointer-events: none;
+    }
+    .field-row select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; }
+    #other-name-wrap { display: none; margin-top: 10px; }
+    #other-name-wrap.show { display: block; }
+
+    .month-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .month-chip {
-      padding: 6px 16px; font-size: 13px; border: 1px solid #2a5a3a;
-      border-radius: 999px; cursor: pointer; background: #143d25;
-      color: #a8d4b8; font-family: inherit; transition: all 0.12s;
+      min-height: 44px; padding: 0 16px; font-size: 14px; border: 1px solid var(--line);
+      border-radius: 999px; cursor: pointer; background: var(--card);
+      color: var(--mint); font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
     }
-    .month-chip.active {
-      background: #FFD700; border-color: #FFD700;
-      color: #0f2a1a; font-weight: 600;
+    .month-chip.active { background: var(--gold); border-color: var(--gold); color: var(--on-gold); font-weight: 700; }
+    .chip-note { font-size: 11px; font-weight: 700; opacity: 0.8; }
+
+    .quick-fill { display: none; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 1rem; font-size: 13px; color: var(--muted); }
+    .quick-fill.show { display: flex; }
+    .chip-btn {
+      min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+      background: transparent; color: var(--mint); font: inherit; font-weight: 600; cursor: pointer;
     }
+    .chip-btn:hover { border-color: var(--gold); color: #fff; }
+
     .day-card {
-      border: 1px solid #2a5a3a; border-radius: 10px;
-      padding: 1rem 1.25rem; margin-bottom: 1rem; background: #143d25;
+      border: 1px solid var(--line); border-radius: 12px;
+      padding: 0.9rem 1rem; margin-bottom: 0.9rem; background: var(--card);
     }
-    .day-title {
-      font-size: 14px; font-weight: 600; color: #FFD700;
-      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
-    }
-    .day-title i { font-size: 16px; color: #5aad70; }
-    .set-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 0; border-top: 1px solid #1e5030; gap: 12px; flex-wrap: wrap;
-    }
-    .set-label { font-size: 13px; color: #a8d4b8; }
-    .toggle-group { display: flex; gap: 5px; }
+    .day-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    .day-title { font-size: 15px; font-weight: 700; color: var(--gold); }
+    .week-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 1.25rem 0 0.5rem; }
+    .set-row { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+    .set-row:first-of-type { border-top: 0; }
+    .set-label { display: block; font-size: 14px; color: var(--mint); margin-bottom: 8px; }
+    .set-row.unanswered { background: rgba(255, 138, 138, 0.08); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+    .set-row.unanswered .set-label::after { content: " · needs an answer"; color: var(--red); font-weight: 600; }
+    .toggle-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .tog {
-      padding: 5px 11px; font-size: 12px; border: 1px solid #2a5a3a;
-      border-radius: 6px; cursor: pointer; background: #0f2a1a;
-      color: #a8d4b8; font-family: inherit;
-      display: flex; align-items: center; gap: 4px; transition: all 0.12s;
+      min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 600; border: 1px solid var(--line);
+      border-radius: 10px; cursor: pointer; background: var(--card-deep);
+      color: var(--mint); font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .tog.yes.active  { background: #1a4a2e; color: #7fd4a0; border-color: #3a9a60; }
-    .tog.maybe.active { background: #3a3000; color: #FFD700; border-color: #8B6914; }
-    .tog.no.active   { background: #3a0000; color: #ff8080; border-color: #8B2020; }
-    .set-row.unanswered { background: rgba(255, 128, 128, 0.08); border-radius: 6px; padding-left: 8px; padding-right: 8px; }
-    .set-row.unanswered .set-label { color: #ff8080; }
+    .tog.yes[aria-pressed="true"]   { background: #2f8a55; color: #fff; border-color: #3fb06e; }
+    .tog.maybe[aria-pressed="true"] { background: #5a4a00; color: var(--gold); border-color: #b8960f; }
+    .tog.no[aria-pressed="true"]    { background: #5a1414; color: #ffd0d0; border-color: #a83a3a; }
+    .tog:disabled { opacity: 0.5; cursor: wait; }
+
+    .send-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+      background: rgba(5, 5, 5, 0.94); border-top: 1px solid var(--line);
+      padding: 10px 1rem calc(10px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .send-bar.show { display: block; }
+    .send-inner { max-width: 620px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .progress { font-size: 14px; color: var(--mint); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .submit-btn {
-      width: 100%; padding: 13px; font-size: 15px; font-weight: 700;
-      background: #1a4a2e; color: #FFD700; border: 2px solid #FFD700;
-      border-radius: 10px; cursor: pointer; font-family: inherit;
-      display: flex; align-items: center; justify-content: center;
-      gap: 8px; transition: all 0.12s; letter-spacing: 0.5px; margin-top: 0.5rem;
+      flex: 1; min-height: 50px; font-size: 16px; font-weight: 800;
+      background: var(--gold); color: var(--on-gold); border: 0;
+      border-radius: 12px; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .submit-btn:hover { background: #FFD700; color: #1a4a2e; }
-    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .error { font-size: 12px; color: #ff8080; margin-top: 5px; display: none; }
+    .submit-btn:disabled { opacity: 0.6; cursor: wait; }
+    .error { font-size: 13px; color: var(--red); margin-top: 6px; display: none; }
     .error.show { display: block; }
-    .sending { font-size: 14px; color: #a8d4b8; text-align: center; margin-top: 12px; display: none; }
-    .loading-msg { font-size: 14px; color: #a8d4b8; text-align: center; padding: 2rem 0; }
-    .prefill-msg { font-size: 13px; color: #FFD700; text-align: center; margin: -0.75rem 0 1.25rem; display: none; }
+    .status { font-size: 14px; color: var(--mint); text-align: center; padding: 2rem 0; line-height: 1.5; }
+    .spin { display: inline-block; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+    .prefill-msg { font-size: 13px; color: var(--mint); margin: 0 0 1rem; display: none; }
     .prefill-msg.show { display: block; }
     .err-banner {
-      font-size: 13px; color: #ff8080; background: #3a0000;
-      border: 1px solid #8B2020; border-radius: 8px;
-      padding: 10px 14px; margin-top: 12px; display: none;
+      font-size: 14px; color: var(--red); background: #3a0000;
+      border: 1px solid #8B2020; border-radius: 10px;
+      padding: 12px 14px; margin: 12px 0; display: none; line-height: 1.5;
     }
-    .confirm { display: none; text-align: center; padding: 2.5rem 1rem; }
-    .confirm i.big { font-size: 48px; color: #FFD700; margin-bottom: 1rem; display: block; }
-    .confirm h2 { font-size: 20px; font-weight: 700; color: #FFD700; margin-bottom: 8px; }
-    .confirm p { font-size: 14px; color: #a8d4b8; margin-bottom: 1.5rem; line-height: 1.6; }
-    .reset-btn {
-      padding: 9px 22px; font-size: 13px; border: 1px solid #2a5a3a;
-      border-radius: 8px; background: transparent; cursor: pointer;
-      color: #a8d4b8; font-family: inherit;
+    .err-banner.show { display: block; }
+    .retry-btn, .reset-btn {
+      min-height: 44px; padding: 0 18px; font-size: 14px; font-weight: 700; border: 1px solid var(--gold);
+      border-radius: 10px; background: transparent; cursor: pointer; color: var(--gold); font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     }
-    .reset-btn:hover { background: #143d25; }
+    .retry-btn:hover, .reset-btn:hover { background: var(--gold); color: var(--on-gold); }
+
+    .confirm { display: none; padding: 2rem 0.25rem; }
+    .confirm i.big { font-size: 48px; color: var(--yes); margin-bottom: 0.75rem; display: block; }
+    .confirm h2 { font-size: 22px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .confirm .stamp { font-size: 14px; color: var(--mint); margin-bottom: 1.25rem; }
+    .sent-list { list-style: none; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 1.25rem; }
+    .sent-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line-soft); font-size: 14px; }
+    .sent-list li:first-child { border-top: 0; }
+    .sent-list .ans-yes { color: var(--yes); font-weight: 700; }
+    .sent-list .ans-maybe { color: var(--gold); font-weight: 700; }
+    .confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   </style>
 </head>
 <body>
 
-  <video class="banner" src="banner.mp4" autoplay loop muted playsinline aria-label="LKF Bar DJ Availability"></video>
+  <video class="banner" src="banner.mp4" autoplay loop muted playsinline aria-hidden="true"></video>
 
   <div class="form-wrap">
-    <div class="header">
-      <h1><i class="ti ti-music"></i> LKF Bar — DJ Availability</h1>
-      <p>Fill in your availability for all Thursday, Friday, and Saturday sets.</p>
-      <a class="roster-link" href="roster.html"><i class="ti ti-calendar-event"></i> View Roster</a>
+    <div class="intro">
+      <div>
+        <h1>LKF Bar · Your availability</h1>
+        <p id="intro-days">Tell Buttons which nights you can play 🎧</p>
+      </div>
+      <a class="roster-link" href="roster.html"><i class="ti ti-calendar-event" aria-hidden="true"></i> See the roster</a>
     </div>
 
-    <p class="loading-msg" id="loading-msg"><i class="ti ti-loader"></i> Loading schedule…</p>
+    <p class="status" id="loading-msg" aria-live="polite"><i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading the nights…</p>
 
     <div id="form-view" style="display:none">
       <p class="quote-line" id="monthly-quote"></p>
+
       <div class="field-row">
-        <label>DJ Name</label>
-        <select id="dj-name">
-          <option value="" selected disabled>Select your name</option>
-        </select>
-        <div class="error" id="name-err">Please enter your name.</div>
+        <label for="dj-name">Your name</label>
+        <div class="select-wrap">
+          <select id="dj-name" aria-describedby="name-err">
+            <option value="" selected disabled>Pick your name 👇</option>
+          </select>
+        </div>
+        <div id="other-name-wrap">
+          <label for="other-name" class="hint" style="display:block;margin:0 0 6px">Type your DJ name</label>
+          <input type="text" id="other-name" autocomplete="nickname" placeholder="e.g. DJ Nova" />
+        </div>
+        <div class="error" id="name-err" role="alert">Pick your name first.</div>
       </div>
+
       <div class="field-row">
-        <label>Email</label>
-        <input type="email" id="dj-email" placeholder="you@example.com" autocomplete="email" />
-        <div class="error" id="email-err">Please enter a valid email.</div>
+        <label for="dj-email">Your email</label>
+        <input type="email" id="dj-email" placeholder="you@example.com" autocomplete="email" inputmode="email" aria-describedby="email-hint email-err" />
+        <p class="hint" id="email-hint">So Buttons can send your calendar invites. This phone remembers it for next time.</p>
+        <div class="error" id="email-err" role="alert">That email doesn't look right. Check for the @.</div>
       </div>
-      <div class="field-row">
-        <label>Month</label>
+
+      <fieldset class="field-row">
+        <legend>Which month?</legend>
         <div class="month-row" id="month-picker"></div>
-        <div class="error" id="month-err">Please select a month.</div>
+        <div class="error" id="month-err" role="alert">Pick a month.</div>
+      </fieldset>
+
+      <p class="prefill-msg" id="prefill-msg" aria-live="polite"></p>
+      <div class="quick-fill" id="quick-fill">
+        <span>Fill the blanks:</span>
+        <button class="chip-btn" type="button" data-fill="yes">All Yes</button>
+        <button class="chip-btn" type="button" data-fill="no">All No</button>
+        <span class="hint" style="margin:0;width:100%">Maybe = you'll do it if Buttons is stuck.</span>
       </div>
-      <p class="prefill-msg" id="prefill-msg"></p>
       <div id="days-container"></div>
-      <div class="error" id="slots-err">Please answer every set (Yes / Maybe / No) before submitting.</div>
-      <button class="submit-btn" id="submit-btn" onclick="submitForm()">
-        <i class="ti ti-send"></i> Submit Availability
-      </button>
-      <div class="sending" id="sending-msg"><i class="ti ti-loader"></i> Sending to your sheet…</div>
-      <div class="err-banner" id="err-banner">Something went wrong. Please try again.</div>
+      <div class="error" id="slots-err" role="alert"></div>
+      <div class="err-banner" id="err-banner" role="alert"></div>
     </div>
 
-    <div class="confirm" id="confirm-view">
-      <i class="ti ti-circle-check big"></i>
-      <h2>Availability Submitted!</h2>
-      <p id="confirm-text"></p>
-      <button class="reset-btn" onclick="resetForm()">Submit for another month</button>
+    <div class="confirm" id="confirm-view" tabindex="-1">
+      <i class="ti ti-circle-check big" aria-hidden="true"></i>
+      <h2 id="confirm-title">Locked in ✅</h2>
+      <p class="stamp" id="confirm-stamp"></p>
+      <ul class="sent-list" id="sent-list"></ul>
+      <div class="confirm-actions">
+        <a class="reset-btn" href="roster.html"><i class="ti ti-calendar-event" aria-hidden="true"></i> See the roster</a>
+        <button class="reset-btn" type="button" onclick="resetForm()">Do another month</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="send-bar" id="send-bar">
+    <div class="send-inner">
+      <span class="progress" id="progress" aria-live="polite"></span>
+      <button class="submit-btn" id="submit-btn" type="button" onclick="submitForm()">
+        <i class="ti ti-send" aria-hidden="true"></i> Send to Buttons
+      </button>
     </div>
   </div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPEaIosP4j_ckgE3Nr9Lnm71YhpTEGiaTbT-Qs1KDPITXkS9XeHVl0OMRoFVyPZOW-/exec";
     const SHEET_ID = "18k60OYTIlCBkWXOLs4rSb-NsxnWrjwNsQlfjnWpqZwA";
-    const AVAILABILITY_GID = "406805328";
+    const AVAILABILITY_SOURCE = "gid=406805328";
     const SCHEDULE_SHEET_NAME = "Schedule";
     const DJS_SHEET_NAME = "DJs";
+    const STORE_PREFIX = "lkf";
+    const TIME_ZONE = "Australia/Melbourne";
+    const OTHER_NAME = "__other__";
     const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
     const MONTH_ABBR = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     const DAY_NAMES_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const DOW_NUMBERS = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function storeGet(key) { try { return localStorage.getItem(`${STORE_PREFIX}-${key}`); } catch (e) { return null; } }
+    function storeSet(key, val) { try { val ? localStorage.setItem(`${STORE_PREFIX}-${key}`, val) : localStorage.removeItem(`${STORE_PREFIX}-${key}`); } catch (e) {} }
+    const $ = id => document.getElementById(id);
 
     // Minimal CSV parser: handles quoted fields, embedded commas, and "" escaped quotes.
     function parseCsv(text) {
@@ -225,33 +290,34 @@
       return rows.filter(r => r.some(cell => cell !== ""));
     }
 
-    async function fetchAvailabilityRows() {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${AVAILABILITY_GID}&headers=1`;
-      const res = await fetch(url);
+    async function fetchCsv(source) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&${source}&headers=1&_=${Date.now()}`;
+      const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error(`Sheet fetch failed (${res.status})`);
       return parseCsv(await res.text());
     }
+    const sheetSource = name => `sheet=${encodeURIComponent(name)}`;
 
     function indexHeader(headerRow) {
       const idx = {};
       headerRow.forEach((name, i) => { idx[name.trim()] = i; });
       return idx;
     }
-    // Populated at load time from the Schedule tab -- see fetchScheduleDefs().
+
+    // Populated at load time from the Schedule tab.
     let setsByDay = null;
-    let selectedMonth = null, availability = {}, nightMeta = {};
+    let selectedMonth = null;
+    // Answers are kept per month, so hopping between months (or fixing the
+    // name) never throws away what's already been tapped.
+    const answersByMonth = {};
+    let nightMeta = {};
+    let prefillToken = 0;
+    const answers = () => (answersByMonth[selectedMonth] = answersByMonth[selectedMonth] || {});
 
-    const DOW_NUMBERS = { Sunday: 0, Monday: 1, Tuesday: 2, Wednesday: 3, Thursday: 4, Friday: 5, Saturday: 6 };
-
-    // Reads the Schedule tab (Day, Label, Start, End -- one row per set) and
-    // groups it by weekday, the same shape this file used to get from a
-    // hardcoded setsByDay constant. Lets the owner add/change sets without
-    // touching code -- the Apps Script side reads the same tab.
+    // Reads the Schedule tab (Day, Label, Start, End -- one row per set),
+    // grouped by weekday. The Apps Script reads the same tab.
     async function fetchScheduleDefs() {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SCHEDULE_SHEET_NAME)}&headers=1`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Schedule fetch failed (${res.status})`);
-      const rows = parseCsv(await res.text());
+      const rows = await fetchCsv(sheetSource(SCHEDULE_SHEET_NAME));
       const idx = indexHeader(rows[0]);
       const byDow = {};
       for (let i = 1; i < rows.length; i++) {
@@ -263,280 +329,309 @@
         if (!byDow[dow]) byDow[dow] = { name: dayName, sets: [] };
         byDow[dow].sets.push(label);
       }
-      if (Object.keys(byDow).length === 0) {
-        throw new Error(`No valid rows found in the "${SCHEDULE_SHEET_NAME}" tab -- add rows: Day, Label, Start, End.`);
-      }
+      if (Object.keys(byDow).length === 0) throw new Error("Schedule tab is empty");
       return byDow;
     }
 
-    // Reads the DJs tab (Name, Abbreviation, Color, Active) -- lets the
-    // owner add/retire DJs without touching code, same idea as
-    // fetchScheduleDefs(). Rows with Active explicitly "FALSE" are excluded.
+    // Reads the DJs tab (Name, Abbreviation, Color, Active).
     async function fetchDjRoster() {
-      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(DJS_SHEET_NAME)}&headers=1`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`DJs fetch failed (${res.status})`);
-      const rows = parseCsv(await res.text());
+      const rows = await fetchCsv(sheetSource(DJS_SHEET_NAME));
       const idx = indexHeader(rows[0]);
       const names = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
         const name = (r[idx["Name"]] || "").trim();
         if (!name) continue;
-        const active = (r[idx["Active"]] || "").trim().toUpperCase();
-        if (active === "FALSE") continue;
+        if ((r[idx["Active"]] || "").trim().toUpperCase() === "FALSE") continue;
         names.push(name);
-      }
-      if (names.length === 0) {
-        throw new Error(`No active rows found in the "${DJS_SHEET_NAME}" tab -- add rows: Name, Abbreviation, Color, Active.`);
       }
       return names;
     }
 
-    // Roster weeks run Thursday -> Saturday. Returns the first Thursday
-    // on/after the given year/month/day (month rollover, e.g. month 12,
-    // is handled automatically by the Date constructor).
-    function firstThursdayOnOrAfter(year, monthIdx, day) {
+    // Roster weeks start on the earliest night in the Schedule (Thursday
+    // for LKF). A month runs from its first such night up to the next
+    // month's first one, so trailing Fri/Sat nights stay with this month.
+    function anchorDow() { return Math.min(...Object.keys(setsByDay).map(Number)); }
+    function firstDowOnOrAfter(year, monthIdx, day, dow) {
       const d = new Date(year, monthIdx, day);
-      while (d.getDay() !== 4) d.setDate(d.getDate() + 1);
+      while (d.getDay() !== dow) d.setDate(d.getDate() + 1);
       return d;
+    }
+
+    function introDaysText() {
+      const names = Object.keys(setsByDay).map(Number).sort((a, b) => a - b).map(d => setsByDay[d].name);
+      const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+      return `Tell Buttons which ${list} sets you can play 🎧`;
     }
 
     function buildMonthPicker() {
       const now = new Date();
-      const picker = document.getElementById("month-picker");
-
-      const addMonthChip = (label) => {
+      const picker = $("month-picker");
+      const chips = [];
+      const addMonthChip = (label, note) => {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "month-chip";
-        btn.textContent = label;
+        btn.setAttribute("aria-pressed", "false");
+        btn.innerHTML = `${esc(label)}${note ? ` <span class="chip-note">${esc(note)}</span>` : ""}`;
         btn.onclick = () => selectMonth(btn, label);
         picker.appendChild(btn);
+        chips.push(btn);
       };
-
-      // Keep the current month selectable for the first week (handy for
-      // late/corrected submissions), then drop it once we're further in.
-      if (now.getDate() <= 7) {
-        addMonthChip(months[now.getMonth()] + " " + now.getFullYear());
-      }
-
+      // Current month stays open for the first week (late fixes).
+      if (now.getDate() <= 7) addMonthChip(`${months[now.getMonth()]} ${now.getFullYear()}`, "late fix");
       for (let i = 1; i <= 4; i++) {
         const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-        addMonthChip(months[d.getMonth()] + " " + d.getFullYear());
+        addMonthChip(`${months[d.getMonth()]} ${d.getFullYear()}`, i === 1 ? "up next" : "");
       }
+      // Preselect next month -- the one DJs are almost always filling in.
+      const next = chips[now.getDate() <= 7 ? 1 : 0];
+      if (next) next.click();
     }
 
     function selectMonth(btn, label) {
-      document.querySelectorAll(".month-chip").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".month-chip").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
       btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
       selectedMonth = label;
-      document.getElementById("month-err").classList.remove("show");
-      document.getElementById("slots-err").classList.remove("show");
+      $("month-err").classList.remove("show");
+      $("slots-err").classList.remove("show");
       buildDays(label);
     }
 
+    function currentName() {
+      const v = $("dj-name").value;
+      return v === OTHER_NAME ? $("other-name").value.trim() : v.trim();
+    }
+
     function buildDays(monthLabel) {
-      const container = document.getElementById("days-container");
+      const container = $("days-container");
       container.innerHTML = "";
-      availability = {}; nightMeta = {};
+      nightMeta = {};
+      const ans = answers();
       const [monthName, year] = monthLabel.split(" ");
       const monthIdx = months.indexOf(monthName);
-      const yearNum = parseInt(year);
-
-      // A month's roster starts on the first Thursday on/after the 1st,
-      // and runs through to (but not including) the first Thursday of the
-      // following month. That way a trailing Friday/Saturday that falls
-      // before next month's first Thursday stays with THIS month, and a
-      // leading Friday/Saturday that falls before THIS month's first
-      // Thursday correctly stayed with the PREVIOUS month instead.
-      const start = firstThursdayOnOrAfter(yearNum, monthIdx, 1);
-      const end = firstThursdayOnOrAfter(yearNum, monthIdx + 1, 1);
+      const yearNum = parseInt(year, 10);
+      const dow0 = anchorDow();
+      const start = firstDowOnOrAfter(yearNum, monthIdx, 1, dow0);
+      const end = firstDowOnOrAfter(yearNum, monthIdx + 1, 1, dow0);
 
       const d = new Date(start);
-      const allNights = [];
+      let week = 0;
       while (d < end) {
         const dow = d.getDay();
-        if (setsByDay[dow]) allNights.push({ date: new Date(d), dow });
+        if (dow === dow0) {
+          week++;
+          const wl = document.createElement("p");
+          wl.className = "week-label";
+          wl.textContent = `Week ${week}`;
+          container.appendChild(wl);
+        }
+        if (setsByDay[dow]) {
+          const date = new Date(d);
+          const dayDef = setsByDay[dow];
+          const dateLabel = `${DAY_NAMES_LONG[dow]}, ${date.getDate()} ${MONTH_ABBR[date.getMonth()]}`;
+          const dateShort = `${date.getDate()} ${MONTH_ABBR[date.getMonth()]}`;
+          const card = document.createElement("div");
+          card.className = "day-card";
+          card.innerHTML = `<div class="day-head"><div class="day-title">${esc(dateLabel)}</div></div>`;
+          dayDef.sets.forEach((setTime, si) => {
+            const key = `${dateShort}|${setTime}`;
+            if (!(key in ans)) ans[key] = null;
+            nightMeta[key] = { date: dateShort, day: dayDef.name, setTime };
+            const row = document.createElement("div");
+            row.className = "set-row";
+            row.dataset.key = key;
+            const label = `${dateLabel}, ${setTime}`;
+            row.innerHTML = `
+              <span class="set-label">${esc(setTime)}</span>
+              <div class="toggle-group" role="group" aria-label="${esc(label)}">
+                <button type="button" class="tog yes" aria-pressed="false"><i class="ti ti-check" aria-hidden="true"></i> Yes</button>
+                <button type="button" class="tog maybe" aria-pressed="false"><i class="ti ti-help" aria-hidden="true"></i> Maybe</button>
+                <button type="button" class="tog no" aria-pressed="false"><i class="ti ti-x" aria-hidden="true"></i> No</button>
+              </div>`;
+            row.querySelectorAll(".tog").forEach(b => {
+              const val = ["yes", "maybe", "no"].find(v => b.classList.contains(v));
+              b.onclick = () => setAvail(key, val);
+            });
+            card.appendChild(row);
+          });
+          container.appendChild(card);
+        }
         d.setDate(d.getDate() + 1);
       }
-      allNights.forEach(({ date, dow }) => {
-        const dayDef = setsByDay[dow];
-        // Built from fixed lookup tables rather than toLocaleDateString -- some
-        // browsers render the "short" month option as the full month name
-        // instead of abbreviating it, which broke matching against dates
-        // stored elsewhere as "d MMM" (e.g. "2 Jul" vs "2 July").
-        const dateLabel = `${DAY_NAMES_LONG[date.getDay()]}, ${date.getDate()} ${MONTH_ABBR[date.getMonth()]}`;
-        const dateShort = `${date.getDate()} ${MONTH_ABBR[date.getMonth()]}`;
-        const card = document.createElement("div");
-        card.className = "day-card";
-        card.innerHTML = `<div class="day-title"><i class="ti ti-calendar-event"></i>${dateLabel}</div>`;
-        dayDef.sets.forEach((setTime, si) => {
-          const key = `${dow}-${date.getDate()}-${si}`;
-          availability[key] = null;
-          nightMeta[key] = { date: dateShort, day: dayDef.name, setTime };
-          const row = document.createElement("div");
-          row.className = "set-row";
-          row.dataset.key = key;
-          row.innerHTML = `
-            <span class="set-label">${setTime}</span>
-            <div class="toggle-group">
-              <button class="tog yes" onclick="setAvail(this,'${key}','yes')"><i class="ti ti-check"></i> Yes</button>
-              <button class="tog maybe" onclick="setAvail(this,'${key}','maybe')">Maybe</button>
-              <button class="tog no" onclick="setAvail(this,'${key}','no')"><i class="ti ti-x"></i> No</button>
-            </div>`;
-          card.appendChild(row);
-        });
-        container.appendChild(card);
-      });
+      // Drop answers for keys no longer in this month's schedule.
+      Object.keys(ans).forEach(k => { if (!(k in nightMeta)) delete ans[k]; });
+      Object.keys(nightMeta).forEach(paintRow);
+      $("quick-fill").classList.add("show");
+      updateProgress();
 
-      const currentName = document.getElementById("dj-name").value.trim();
-      if (currentName) prefillFromExisting(currentName, monthLabel);
+      const name = currentName();
+      if (name) prefillFromExisting(name, monthLabel);
     }
 
+    function paintRow(key) {
+      const row = document.querySelector(`.set-row[data-key="${CSS.escape(key)}"]`);
+      if (!row) return;
+      const val = answers()[key];
+      row.querySelectorAll(".tog").forEach(b => b.setAttribute("aria-pressed", String(!!val && b.classList.contains(val))));
+      if (val) row.classList.remove("unanswered");
+    }
+
+    function setAvail(key, val) {
+      answers()[key] = val;
+      paintRow(key);
+      updateProgress();
+      if (!Object.values(answers()).some(v => !v)) $("slots-err").classList.remove("show");
+    }
+
+    function updateProgress() {
+      const vals = Object.keys(nightMeta).map(k => answers()[k]);
+      const done = vals.filter(Boolean).length;
+      $("progress").textContent = vals.length ? `${done}/${vals.length} answered` : "";
+      $("send-bar").classList.toggle("show", vals.length > 0 && $("form-view").style.display !== "none");
+    }
+
+    // Loads what this DJ already sent for the month, but only into rows that
+    // are still blank -- never over anything tapped this visit. Emails are
+    // never read back from the sheet.
     async function prefillFromExisting(djName, monthLabel) {
-      const msgEl = document.getElementById("prefill-msg");
-      msgEl.textContent = "Checking for a previous submission…";
+      const token = ++prefillToken;
+      const msgEl = $("prefill-msg");
+      msgEl.textContent = "Checking for answers you sent before…";
       msgEl.classList.add("show");
       try {
-        const rows = await fetchAvailabilityRows();
+        const rows = await fetchCsv(AVAILABILITY_SOURCE);
+        if (token !== prefillToken || selectedMonth !== monthLabel) return;
         const idx = indexHeader(rows[0]);
         const mine = rows.slice(1).filter(r =>
-          (r[idx["DJ name"]] || "").trim() === djName &&
-          (r[idx["Month"]] || "").trim() === monthLabel
-        );
-
-        if (mine.length === 0) {
-          msgEl.classList.remove("show");
-          return;
-        }
-
+          (r[idx["DJ name"]] || "").trim() === djName && (r[idx["Month"]] || "").trim() === monthLabel);
+        let loaded = 0;
         mine.forEach(r => {
-          const date = (r[idx["Date"]] || "").trim();
-          const setTime = (r[idx["Set time"]] || "").trim();
+          const key = `${(r[idx["Date"]] || "").trim()}|${(r[idx["Set time"]] || "").trim()}`;
           const avail = (r[idx["Availability"]] || "").trim();
-          if (!["yes", "maybe", "no"].includes(avail)) return;
-
-          const key = Object.keys(nightMeta).find(k => nightMeta[k].date === date && nightMeta[k].setTime === setTime);
-          if (!key) return;
-
-          availability[key] = avail;
-          const row = document.querySelector(`.set-row[data-key="${key}"]`);
-          if (row) {
-            row.classList.remove("unanswered");
-            row.querySelectorAll(".tog").forEach(b => b.classList.remove("active"));
-            row.querySelector(`.tog.${avail}`).classList.add("active");
-          }
+          if (!(key in nightMeta) || !["yes", "maybe", "no"].includes(avail)) return;
+          if (answers()[key]) return;
+          answers()[key] = avail;
+          paintRow(key);
+          loaded++;
         });
-
-        // If they haven't typed an email yet this session, carry over the one on file.
-        const emailIdx = idx["Email"];
-        const emailField = document.getElementById("dj-email");
-        if (emailIdx !== undefined && !emailField.value.trim()) {
-          const withEmail = mine.find(r => (r[emailIdx] || "").trim());
-          if (withEmail) emailField.value = withEmail[emailIdx].trim();
-        }
-
-        msgEl.textContent = `Loaded your previous answers for ${monthLabel} — change anything you need, then resubmit.`;
-        msgEl.classList.add("show");
+        updateProgress();
+        if (mine.length === 0) { msgEl.classList.remove("show"); return; }
+        msgEl.textContent = loaded
+          ? `Loaded what you sent for ${monthLabel} 👌 Change anything, then send again.`
+          : `You've sent ${monthLabel} before. Sending again updates it.`;
       } catch (err) {
-        console.error(err);
-        msgEl.classList.remove("show");
+        if (token === prefillToken) msgEl.textContent = "Couldn't load your earlier answers, but you can still fill it in fresh.";
       }
     }
 
-    function setAvail(btn, key, val) {
-      btn.closest(".toggle-group").querySelectorAll(".tog").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      availability[key] = val;
-      const row = document.querySelector(`.set-row[data-key="${key}"]`);
-      if (row) row.classList.remove("unanswered");
+    function fillBlanks(val) {
+      Object.keys(nightMeta).forEach(k => { if (!answers()[k]) { answers()[k] = val; paintRow(k); } });
+      updateProgress();
+      $("slots-err").classList.remove("show");
+    }
+
+    function showFieldError(id, inputId, show) {
+      $(id).classList.toggle("show", show);
+      if (inputId) $(inputId).setAttribute("aria-invalid", show ? "true" : "false");
     }
 
     async function submitForm() {
-      const name = document.getElementById("dj-name").value.trim();
-      const email = document.getElementById("dj-email").value.trim();
-      let valid = true;
-      if (!name) { document.getElementById("name-err").classList.add("show"); valid = false; }
-      else { document.getElementById("name-err").classList.remove("show"); }
-      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (!emailOk) { document.getElementById("email-err").classList.add("show"); valid = false; }
-      else { document.getElementById("email-err").classList.remove("show"); }
-      if (!selectedMonth) { document.getElementById("month-err").classList.add("show"); valid = false; }
-      else { document.getElementById("month-err").classList.remove("show"); }
+      const name = currentName();
+      const email = $("dj-email").value.trim();
+      const problems = [];
 
-      const slotsErr = document.getElementById("slots-err");
-      if (selectedMonth) {
-        const unansweredKeys = Object.entries(availability)
-          .filter(([key, avail]) => !avail)
-          .map(([key]) => key);
+      const nameBad = !name;
+      showFieldError("name-err", $("dj-name").value === OTHER_NAME ? "other-name" : "dj-name", nameBad);
+      if (nameBad) problems.push($("dj-name").value === OTHER_NAME ? $("other-name") : $("dj-name"));
 
-        document.querySelectorAll(".set-row").forEach(row => row.classList.remove("unanswered"));
+      const emailBad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      showFieldError("email-err", "dj-email", emailBad);
+      if (emailBad) problems.push($("dj-email"));
 
-        if (unansweredKeys.length > 0) {
-          valid = false;
-          slotsErr.classList.add("show");
-          unansweredKeys.forEach(key => {
-            const row = document.querySelector(`.set-row[data-key="${key}"]`);
-            if (row) row.classList.add("unanswered");
-          });
-          const firstRow = document.querySelector(`.set-row[data-key="${unansweredKeys[0]}"]`);
-          if (firstRow) firstRow.scrollIntoView({ behavior: "smooth", block: "center" });
-        } else {
-          slotsErr.classList.remove("show");
-        }
-      } else {
-        slotsErr.classList.remove("show");
+      if (!selectedMonth) { $("month-err").classList.add("show"); problems.push($("month-picker")); }
+
+      const keys = Object.keys(nightMeta);
+      const blanks = keys.filter(k => !answers()[k]);
+      document.querySelectorAll(".set-row").forEach(row => row.classList.toggle("unanswered", blanks.includes(row.dataset.key)));
+      if (selectedMonth && blanks.length) {
+        $("slots-err").textContent = `${blanks.length} set${blanks.length === 1 ? "" : "s"} still need${blanks.length === 1 ? "s" : ""} a Yes, Maybe or No.`;
+        $("slots-err").classList.add("show");
+        problems.push(document.querySelector(`.set-row[data-key="${CSS.escape(blanks[0])}"]`));
       }
 
-      if (!valid) return;
-      const slots = Object.entries(availability).map(([key, avail]) => ({
-        ...nightMeta[key], availability: avail || "No response"
-      }));
-      const submitBtn = document.getElementById("submit-btn");
-      const sendingMsg = document.getElementById("sending-msg");
-      const errBanner = document.getElementById("err-banner");
+      if (problems.length) {
+        const first = problems[0];
+        first.scrollIntoView({ behavior: "smooth", block: "center" });
+        const focusable = first.matches("input, select") ? first : first.querySelector("button");
+        if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 300);
+        return;
+      }
+
+      const slots = keys.map(k => ({ ...nightMeta[k], availability: answers()[k] }));
+      const submitBtn = $("submit-btn");
+      const errBanner = $("err-banner");
       submitBtn.disabled = true;
-      sendingMsg.style.display = "block";
-      errBanner.style.display = "none";
+      submitBtn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Sending…';
+      errBanner.classList.remove("show");
       try {
-        await fetch(SCRIPT_URL, {
-          method: "POST", mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ djName: name, email, month: selectedMonth, slots })
-        });
-        const yes = slots.filter(s => s.availability === "yes").length;
-        const maybe = slots.filter(s => s.availability === "maybe").length;
-        document.getElementById("confirm-text").textContent =
-          `Thanks, ${name}! Your availability for ${selectedMonth} has been saved — ${yes} available, ${maybe} maybe, out of ${slots.length} sets.`;
-        document.getElementById("form-view").style.display = "none";
-        document.getElementById("confirm-view").style.display = "block";
+        // text/plain body (no CORS preflight); doPost() replies
+        // {success:true} only once the rows are written.
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify({ djName: name, email, month: selectedMonth, slots }) });
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok || !data || data.success !== true) throw new Error((data && data.error) || "not confirmed");
+
+        storeSet("name", $("dj-name").value === OTHER_NAME ? `${OTHER_NAME}:${name}` : name);
+        storeSet("email", email);
+        showConfirm(name, slots);
       } catch (err) {
-        errBanner.style.display = "block";
+        errBanner.innerHTML = "Didn't go through 😬 Your answers are all still here. Check your signal and hit <strong>Send to Buttons</strong> again.";
+        errBanner.classList.add("show");
+        errBanner.scrollIntoView({ behavior: "smooth", block: "center" });
+      } finally {
         submitBtn.disabled = false;
-        sendingMsg.style.display = "none";
+        submitBtn.innerHTML = '<i class="ti ti-send" aria-hidden="true"></i> Send to Buttons';
       }
     }
 
-    function resetForm() {
-      document.getElementById("dj-name").value = "";
-      document.getElementById("dj-email").value = "";
-      document.getElementById("days-container").innerHTML = "";
-      document.querySelectorAll(".month-chip").forEach(b => b.classList.remove("active"));
-      document.getElementById("submit-btn").disabled = false;
-      document.getElementById("sending-msg").style.display = "none";
-      document.getElementById("form-view").style.display = "block";
-      document.getElementById("confirm-view").style.display = "none";
-      document.getElementById("name-err").classList.remove("show");
-      document.getElementById("email-err").classList.remove("show");
-      document.getElementById("month-err").classList.remove("show");
-      document.getElementById("slots-err").classList.remove("show");
-      document.getElementById("prefill-msg").classList.remove("show");
-      selectedMonth = null; availability = {}; nightMeta = {};
+    function showConfirm(name, slots) {
+      const stamp = new Date().toLocaleString("en-AU", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit", weekday: "short", day: "numeric", month: "short" });
+      const yes = slots.filter(s => s.availability === "yes");
+      const maybe = slots.filter(s => s.availability === "maybe");
+      $("confirm-title").textContent = `Locked in, ${name.split(/\s+/)[0]} ✅`;
+      $("confirm-stamp").textContent = `${selectedMonth} sent ${stamp}. ${yes.length} yes, ${maybe.length} maybe, out of ${slots.length} sets.`;
+      const list = $("sent-list");
+      list.innerHTML = "";
+      [...yes, ...maybe].forEach(s => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${esc(s.day.slice(0, 3))} ${esc(s.date)} · ${esc(s.setTime)}</span><span class="ans-${s.availability}">${s.availability === "yes" ? "Yes" : "Maybe"}</span>`;
+        list.appendChild(li);
+      });
+      list.style.display = yes.length + maybe.length ? "" : "none";
+      $("form-view").style.display = "none";
+      $("send-bar").classList.remove("show");
+      $("confirm-view").style.display = "block";
+      window.scrollTo({ top: 0 });
+      $("confirm-view").focus({ preventScroll: true });
     }
 
-    // A different funny line for each calendar month (index 0 = January)
-    // A different DJ-themed line for each calendar month — written for
-    // Melbourne's Southern Hemisphere seasons (July = winter, not summer).
+    // Keeps name + email; clears only the month picked.
+    function resetForm() {
+      $("confirm-view").style.display = "none";
+      $("form-view").style.display = "block";
+      $("prefill-msg").classList.remove("show");
+      document.querySelectorAll(".month-chip").forEach(b => { b.classList.remove("active"); b.setAttribute("aria-pressed", "false"); });
+      selectedMonth = null;
+      nightMeta = {};
+      $("days-container").innerHTML = "";
+      $("quick-fill").classList.remove("show");
+      updateProgress();
+      $("month-picker").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // A DJ-themed line for each calendar month (Melbourne seasons).
     const monthlyQuotes = [
       "New year, same rule: no awkward transitions after midnight.",
       "35°C outside, decks even hotter. Bring it.",
@@ -552,34 +647,62 @@
       "Summer's back and so is the queue out the door. Earn it."
     ];
 
-    function showMonthlyQuote() {
-      const el = document.getElementById("monthly-quote");
-      if (el) el.textContent = monthlyQuotes[new Date().getMonth()];
+    function wireUp() {
+      $("dj-name").addEventListener("change", () => {
+        const other = $("dj-name").value === OTHER_NAME;
+        $("other-name-wrap").classList.toggle("show", other);
+        if (other) $("other-name").focus();
+        showFieldError("name-err", "dj-name", false);
+        if (selectedMonth && !other) prefillFromExisting(currentName(), selectedMonth);
+      });
+      $("other-name").addEventListener("input", () => showFieldError("name-err", "other-name", false));
+      $("other-name").addEventListener("change", () => { if (selectedMonth && currentName()) prefillFromExisting(currentName(), selectedMonth); });
+      $("dj-email").addEventListener("input", () => showFieldError("email-err", "dj-email", false));
+      document.querySelectorAll("[data-fill]").forEach(b => b.onclick = () => fillBlanks(b.dataset.fill));
     }
 
-    document.getElementById("dj-name").addEventListener("change", () => {
-      if (selectedMonth) buildDays(selectedMonth);
-    });
-
     async function init() {
+      const loading = $("loading-msg");
+      loading.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading the nights…';
       let djNames;
       try {
         [setsByDay, djNames] = await Promise.all([fetchScheduleDefs(), fetchDjRoster()]);
       } catch (err) {
-        console.error(err);
-        document.getElementById("loading-msg").textContent = "Couldn't load the schedule. Please refresh or try again shortly.";
+        loading.innerHTML = "Couldn't load the nights. Check your signal.<br><br>";
+        const b = document.createElement("button");
+        b.className = "retry-btn"; b.type = "button";
+        b.innerHTML = '<i class="ti ti-refresh" aria-hidden="true"></i> Try again';
+        b.onclick = init;
+        loading.appendChild(b);
         return;
       }
-      const djSelect = document.getElementById("dj-name");
+      const djSelect = $("dj-name");
       djNames.forEach(name => {
         const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
+        opt.value = name; opt.textContent = name;
         djSelect.appendChild(opt);
       });
-      document.getElementById("loading-msg").style.display = "none";
-      document.getElementById("form-view").style.display = "block";
-      showMonthlyQuote();
+      const other = document.createElement("option");
+      other.value = OTHER_NAME; other.textContent = "I'm not on the list";
+      djSelect.appendChild(other);
+
+      // Remembered on this phone from the last successful send.
+      const savedName = storeGet("name");
+      if (savedName && savedName.startsWith(`${OTHER_NAME}:`)) {
+        djSelect.value = OTHER_NAME;
+        $("other-name").value = savedName.slice(OTHER_NAME.length + 1);
+        $("other-name-wrap").classList.add("show");
+      } else if (savedName && djNames.includes(savedName)) {
+        djSelect.value = savedName;
+      }
+      const savedEmail = storeGet("email");
+      if (savedEmail) $("dj-email").value = savedEmail;
+
+      $("intro-days").textContent = introDaysText();
+      $("monthly-quote").textContent = monthlyQuotes[new Date().getMonth()];
+      loading.style.display = "none";
+      $("form-view").style.display = "block";
+      wireUp();
       buildMonthPicker();
     }
 

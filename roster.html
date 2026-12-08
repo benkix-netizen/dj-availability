@@ -4,182 +4,249 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>LKF Bar — Roster</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050505;
+    --card: #143d25;
+    --card-deep: #0f2a1a;
+    --line: #2a5a3a;
+    --line-soft: #1e5030;
+    --gold: #FFD700;
+    --mint: #a8d4b8;
+    --muted: #8fb39d;
+    --amber: #ffb74d;
+    --sky: #6ec6ff;
+    --red: #ff8a8a;
+  }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #050505;
+    background: var(--bg);
     color: #fff;
     min-height: 100vh;
-    padding: 0 0 2rem 0;
+    padding: 0 0 3rem 0;
   }
+  ::selection { background: rgba(255, 215, 0, 0.35); color: #fff; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
   .page-wrap { max-width: 700px; margin: 0 auto; padding: 0 1rem; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
   .header {
     background: #1a4a2e;
-    padding: 1.25rem 1.75rem;
+    border-radius: 0 0 14px 14px;
+    padding: 1.25rem 1.5rem;
     margin-bottom: 1.5rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
   .header h1 {
-    font-size: 20px; font-weight: 700; color: #FFD700;
+    font-size: 20px; font-weight: 700; color: var(--gold);
     margin: 0 0 4px; display: flex; align-items: center; gap: 8px;
   }
-  .header p { font-size: 13px; color: #a8d4b8; margin: 0; }
+  .header p { font-size: 14px; color: var(--mint); margin: 0; }
   .form-link {
-    display: inline-flex; align-items: center; gap: 6px;
-    margin-top: 10px; font-size: 12px; font-weight: 600;
-    color: #FFD700; text-decoration: none; letter-spacing: 0.3px;
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    padding: 0 16px; border-radius: 999px; border: 1px solid var(--gold);
+    font-size: 14px; font-weight: 700; color: var(--gold); text-decoration: none;
   }
-  .form-link:hover { text-decoration: underline; }
-  .field-row { margin-bottom: 1.5rem; }
+  .form-link:hover { background: var(--gold); color: #0f2a1a; }
+
+  .field-row { margin-bottom: 1.25rem; }
   .field-row label {
-    display: block; font-size: 12px; font-weight: 600;
-    color: #FFD700; margin-bottom: 6px;
-    letter-spacing: 0.8px; text-transform: uppercase;
+    display: block; font-size: 13px; font-weight: 600;
+    color: var(--mint); margin-bottom: 6px;
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px;
+    border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold);
+    transform: translateY(-70%) rotate(45deg); pointer-events: none;
   }
   .field-row select {
-    width: 100%; padding: 10px 12px; font-size: 15px;
-    border: 1px solid #2a5a3a; border-radius: 8px;
-    background: #143d25; color: #fff; font-family: inherit; outline: none;
-    appearance: none; -webkit-appearance: none;
+    width: 100%; min-height: 48px; padding: 10px 40px 10px 14px; font-size: 16px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: var(--card); color: #fff; font-family: inherit;
+    appearance: none; -webkit-appearance: none; cursor: pointer;
   }
-  .field-row select:focus { border-color: #FFD700; }
-  .month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; }
+  .field-row select:focus-visible { border-color: var(--gold); }
+
+  .month-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem; }
   .month-arrow {
-    flex-shrink: 0; width: 34px; height: 34px; font-size: 15px; border: 1px solid #2a5a3a;
-    border-radius: 999px; cursor: pointer; background: #143d25;
-    color: #FFD700; font-family: inherit; transition: all 0.12s;
+    flex-shrink: 0; width: 44px; height: 44px; font-size: 18px; border: 1px solid var(--line);
+    border-radius: 999px; cursor: pointer; background: var(--card);
+    color: var(--gold); font-family: inherit; transition: background 0.12s, color 0.12s;
   }
-  .month-arrow:hover { background: #FFD700; color: #0f2a1a; }
-  .month-picker { display: flex; flex-wrap: wrap; gap: 8px; }
+  .month-arrow:hover { background: var(--gold); color: #0f2a1a; }
+  .month-picker { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+  .month-picker::-webkit-scrollbar { display: none; }
   .month-chip {
-    padding: 6px 16px; font-size: 13px; border: 1px solid #2a5a3a;
-    border-radius: 999px; cursor: pointer; background: #143d25;
-    color: #a8d4b8; font-family: inherit; transition: all 0.12s;
+    flex-shrink: 0; min-height: 44px; padding: 0 16px; font-size: 14px; border: 1px solid var(--line);
+    border-radius: 999px; cursor: pointer; background: var(--card);
+    color: var(--mint); font-family: inherit; white-space: nowrap;
   }
-  .month-chip.active {
-    background: #FFD700; border-color: #FFD700;
-    color: #0f2a1a; font-weight: 600;
-  }
-  .status-msg { font-size: 14px; color: #a8d4b8; text-align: center; padding: 2rem 0; }
+  .month-chip.active { background: var(--gold); border-color: var(--gold); color: #0f2a1a; font-weight: 700; }
+  .sync-line { font-size: 12px; color: var(--muted); margin: 0 0 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .link-btn { background: none; border: 0; color: var(--gold); font: inherit; font-weight: 600; cursor: pointer; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; }
+
+  .status-msg { font-size: 15px; color: var(--mint); text-align: center; padding: 2rem 0; line-height: 1.5; }
+  .status-msg .retry { margin-top: 12px; }
+  .spin { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .err-banner {
-    font-size: 13px; color: #ff8080; background: #3a0000;
-    border: 1px solid #8B2020; border-radius: 8px;
-    padding: 10px 14px; margin-bottom: 1.25rem; display: none;
+    font-size: 14px; color: var(--red); background: #3a0000;
+    border: 1px solid #8B2020; border-radius: 10px;
+    padding: 12px 14px; margin-bottom: 1.25rem; display: none;
   }
   .err-banner.show { display: block; }
-  .my-sets-bar {
-    display: none; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
-    background: #143d25; border: 1px solid #2a5a3a; border-radius: 10px;
-    padding: 0.9rem 1.1rem; margin-bottom: 1.5rem;
+
+  .my-sets {
+    display: none; background: var(--card); border: 1px solid var(--gold);
+    border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1.5rem;
   }
-  .my-sets-bar.show { display: flex; }
-  .my-sets-bar .msg { font-size: 13px; color: #a8d4b8; }
+  .my-sets.show { display: block; }
+  .my-sets h2 { font-size: 16px; color: var(--gold); margin-bottom: 8px; }
+  .my-sets .msg { font-size: 14px; color: var(--mint); margin-bottom: 10px; line-height: 1.5; }
+  .my-list { list-style: none; margin-bottom: 12px; }
+  .my-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: 14px; }
+  .my-list li:first-child { border-top: 0; }
+  .my-list .when { font-weight: 700; }
+  .my-list .next-tag { font-size: 11px; font-weight: 800; color: #0f2a1a; background: var(--gold); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+  .my-list .time { color: var(--mint); white-space: nowrap; }
+
   .cal-btn {
-    font-size: 12px; font-weight: 700; padding: 9px 16px; border: 2px solid #FFD700;
-    border-radius: 8px; cursor: pointer; background: #1a4a2e; color: #FFD700;
-    font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
-    transition: all 0.12s; white-space: nowrap;
+    min-height: 44px; font-size: 14px; font-weight: 700; padding: 0 16px; border: 2px solid var(--gold);
+    border-radius: 10px; cursor: pointer; background: #1a4a2e; color: var(--gold);
+    font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.12s, color 0.12s; white-space: nowrap;
   }
-  .cal-btn:hover:not(:disabled) { background: #FFD700; color: #1a4a2e; }
-  .cal-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .cal-btn.small { font-size: 11px; padding: 6px 12px; border-width: 1px; }
-  .cal-btn.swap { border-color: #ffb74d; color: #ffb74d; background: #1a4a2e; }
-  .cal-btn.swap:hover:not(:disabled) { background: #ffb74d; color: #1a4a2e; }
+  .cal-btn:hover:not(:disabled) { background: var(--gold); color: #1a4a2e; }
+  .cal-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .cal-btn.small { min-height: 40px; font-size: 13px; padding: 0 12px; border-width: 1px; }
+  .cal-btn.quiet { border-color: var(--line); color: var(--mint); background: transparent; }
+  .cal-btn.quiet:hover:not(:disabled) { background: var(--card-deep); color: #fff; }
+  .cal-btn.swap { border-color: var(--amber); color: var(--amber); background: transparent; }
+  .cal-btn.swap:hover:not(:disabled) { background: var(--amber); color: #1a4a2e; }
+  .cal-btn.report { border-color: var(--sky); color: var(--sky); background: transparent; }
+  .cal-btn.report:hover:not(:disabled) { background: var(--sky); color: #0f2a1a; }
+
   .day-card {
-    border: 1px solid #2a5a3a; border-radius: 10px;
-    padding: 1rem 1.25rem; margin-bottom: 1rem; background: #143d25;
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 1rem 1.25rem; margin-bottom: 1rem; background: var(--card);
+    scroll-margin-top: 16px;
   }
+  .day-card.past { background: #0e2618; border-color: var(--line-soft); }
+  .day-card.past .day-title { color: var(--muted); }
+  .day-card.closed { background: #0e1c14; border-style: dashed; }
   .day-title {
-    font-size: 14px; font-weight: 600; color: #FFD700;
-    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    font-size: 15px; font-weight: 700; color: var(--gold);
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
-  .day-title i { font-size: 16px; color: #5aad70; }
+  .tag { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; border-radius: 999px; padding: 2px 8px; }
+  .tag.tonight { color: #0f2a1a; background: var(--gold); }
+  .tag.closed { color: var(--mint); border: 1px solid var(--line); }
+  .closed-note { font-size: 14px; color: var(--muted); padding: 4px 0; }
   .set-row {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 0; border-top: 1px solid #1e5030; gap: 12px; flex-wrap: wrap;
+    padding: 10px 0; border-top: 1px solid var(--line-soft); gap: 10px 12px; flex-wrap: wrap;
   }
-  .set-info { display: flex; flex-direction: column; gap: 2px; }
-  .set-label { font-size: 13px; color: #a8d4b8; }
-  .set-dj { font-size: 13px; font-weight: 600; color: #fff; }
-  .set-dj.unassigned { color: #5a7a68; font-weight: 400; font-style: italic; }
-  .set-row.mine { background: rgba(255, 215, 0, 0.06); border-radius: 6px; padding-left: 8px; padding-right: 8px; }
-  .set-row.mine .set-dj { color: #FFD700; }
-  .set-row.dimmed { opacity: 0.45; }
-  .no-email-note { font-size: 11px; color: #ff8080; }
+  .set-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .set-label { font-size: 14px; color: var(--mint); }
+  .set-dj { font-size: 15px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+  .set-dj.unassigned { color: var(--muted); font-weight: 500; font-style: italic; }
+  .set-row.mine { background: rgba(255, 215, 0, 0.08); border-radius: 8px; padding-left: 10px; padding-right: 10px; }
+  .set-row.mine .set-dj { color: var(--gold); }
+  .set-row.dimmed .set-dj { color: var(--muted); font-weight: 500; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .swap-badge {
     display: inline-flex; align-items: center; gap: 4px; width: fit-content;
-    font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
-    color: #ffb74d; background: rgba(255, 183, 77, 0.12);
+    font-size: 12px; font-weight: 700;
+    color: var(--amber); background: rgba(255, 183, 77, 0.12);
     border: 1px solid rgba(255, 183, 77, 0.4); border-radius: 999px; padding: 2px 8px;
   }
-  .volunteer-list { font-size: 11px; color: #a8d4b8; }
-  .swap-status { font-size: 11px; color: #ffb74d; }
-  .cal-btn.report { border-color: #6ec6ff; color: #6ec6ff; background: #1a4a2e; }
-  .cal-btn.report:hover:not(:disabled) { background: #6ec6ff; color: #0f2a1a; }
-  .time-report-wrap { width: 100%; margin-top: 6px; }
+  .volunteer-list { font-size: 13px; color: var(--mint); }
+  .swap-status, .sent-note { font-size: 13px; color: var(--amber); }
+  .sent-note.ok { color: var(--sky); }
+  .inline-err { font-size: 13px; color: var(--red); }
+  .confirm-box { width: 100%; background: var(--card-deep); border: 1px solid var(--amber); border-radius: 10px; padding: 12px; font-size: 14px; color: #fff; line-height: 1.5; }
+  .confirm-box .row-actions { margin-top: 10px; }
+
+  .time-report-wrap { width: 100%; margin-top: 4px; }
   .time-report-form {
     display: none; flex-wrap: wrap; align-items: flex-end; gap: 10px;
-    background: #0f2a1a; border: 1px solid #2a5a3a; border-radius: 8px;
-    padding: 10px 12px; margin-top: 8px;
+    background: var(--card-deep); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin-top: 8px;
   }
   .time-report-form.show { display: flex; }
-  .time-report-form label {
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: 11px; color: #a8d4b8; letter-spacing: 0.3px;
-  }
+  .time-report-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mint); }
   .time-report-form input {
-    background: #143d25; border: 1px solid #2a5a3a; border-radius: 6px;
-    color: #fff; font-family: inherit; font-size: 13px; padding: 6px 8px;
+    min-height: 44px; background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+    color: #fff; font-family: inherit; font-size: 16px; padding: 6px 10px;
   }
-  .time-report-form input[type="text"] { min-width: 160px; }
-  .tr-status { font-size: 11px; color: #6ec6ff; }
-  .promo-section { margin-top: 1.75rem; }
-  .promo-label {
-    font-size: 12px; font-weight: 600; color: #FFD700;
-    letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 10px;
-  }
+  .time-report-form input[type="text"] { min-width: 180px; }
+  .tr-status { font-size: 13px; color: var(--sky); }
+
+  .promo-section { margin-top: 2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card-deep); }
+  .promo-section summary { cursor: pointer; padding: 14px 16px; font-size: 14px; font-weight: 700; color: var(--gold); min-height: 44px; }
+  .promo-section .promo-inner { padding: 0 16px 16px; }
+  .promo-section p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
   .promo-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .promo-btn-dates { opacity: 0.7; font-weight: 400; }
+  .promo-btn-dates { opacity: 0.75; font-weight: 500; }
+
+  @media (max-width: 480px) {
+    .header { padding: 1rem 1.1rem; }
+    .form-link { width: 100%; justify-content: center; }
+    .row-actions .cal-btn { flex: 1 1 auto; }
+  }
 </style>
 </head>
 <body>
   <div class="page-wrap">
     <div class="header">
-      <h1><i class="ti ti-calendar-event"></i> LKF Bar — Roster</h1>
-      <p>Who's playing when. Pick your name to grab calendar invites for your sets.</p>
-      <a class="form-link" href="index.html"><i class="ti ti-send"></i> Submit Availability</a>
+      <div>
+        <h1><i class="ti ti-calendar-event" aria-hidden="true"></i> LKF Bar — Roster</h1>
+        <p>Who's on the decks and when 🎧 Pick your name to see your sets.</p>
+      </div>
+      <a class="form-link" href="index.html"><i class="ti ti-send" aria-hidden="true"></i> Send availability</a>
     </div>
 
     <div class="month-nav">
-      <button class="month-arrow" id="month-prev" aria-label="Previous month"><i class="ti ti-chevron-left"></i></button>
-      <div class="month-picker" id="month-picker"></div>
-      <button class="month-arrow" id="month-next" aria-label="Next month"><i class="ti ti-chevron-right"></i></button>
+      <button class="month-arrow" id="month-prev" aria-label="Previous month"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <div class="month-picker" id="month-picker" role="group" aria-label="Month"></div>
+      <button class="month-arrow" id="month-next" aria-label="Next month"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
     </div>
+    <p class="sync-line" id="sync-line" aria-live="polite"></p>
 
-    <div class="err-banner" id="err-banner">Couldn't load the roster from the sheet. Please try again shortly.</div>
-    <div class="status-msg" id="status-msg"><i class="ti ti-loader"></i> Loading roster…</div>
+    <div class="err-banner" id="err-banner" role="alert"></div>
+    <div class="status-msg" id="status-msg" aria-live="polite"><i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading the roster…</div>
 
     <div id="content" style="display:none">
       <div class="field-row">
-        <label>Your name</label>
-        <select id="dj-picker">
-          <option value="">— None selected —</option>
-        </select>
+        <label for="dj-picker">Who are you?</label>
+        <div class="select-wrap">
+          <select id="dj-picker">
+            <option value="">Pick your name 👇</option>
+          </select>
+        </div>
       </div>
 
-      <div class="my-sets-bar" id="my-sets-bar">
-        <span class="msg" id="my-sets-msg"></span>
-        <button class="cal-btn" id="add-all-btn"><i class="ti ti-calendar-plus"></i> Add all my sets to Calendar</button>
-      </div>
+      <section class="my-sets" id="my-sets" aria-labelledby="my-sets-title">
+        <h2 id="my-sets-title">Your sets</h2>
+        <p class="msg" id="my-sets-msg"></p>
+        <ul class="my-list" id="my-list"></ul>
+        <button class="cal-btn" id="add-all-btn"><i class="ti ti-calendar-plus" aria-hidden="true"></i> Add all my sets to Calendar</button>
+      </section>
 
       <div id="roster-board"></div>
 
-      <div class="promo-section" id="promo-section">
-        <div class="promo-label">Share this month</div>
-        <div class="promo-buttons" id="promo-buttons"></div>
-      </div>
+      <details class="promo-section" id="promo-section">
+        <summary>📸 Promo cards for socials</summary>
+        <div class="promo-inner">
+          <p>Story-sized lineup images (1080×1920). Closed nights and empty slots are left off.</p>
+          <div class="promo-buttons" id="promo-buttons"></div>
+          <p class="sent-note" id="promo-status" aria-live="polite" style="margin-top:10px"></p>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -193,17 +260,28 @@
   const ORGANIZER_EMAIL = "benki@redlineartistry.com";
   const ORGANIZER_NAME = "LKF Bar";
   const VENUE_NAME = "LKF Bar";
+  const STORE_PREFIX = "lkf";
   const TIME_ZONE = "Australia/Melbourne";
   const MONTH_ABBR = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
+  // ---------- small helpers ----------
+  function esc(str) {
+    return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function storeGet(key) { try { return localStorage.getItem(`${STORE_PREFIX}-${key}`); } catch (e) { return null; } }
+  function storeSet(key, val) { try { val == null ? localStorage.removeItem(`${STORE_PREFIX}-${key}`) : localStorage.setItem(`${STORE_PREFIX}-${key}`, val); } catch (e) {} }
+  function nowLabel(d = new Date()) {
+    return d.toLocaleString("en-AU", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit", weekday: "short", day: "numeric", month: "short" });
+  }
+
   function csvUrl(gid) {
     // headers=1 stops gviz from auto-merging the "Month: ..." title row into the header row.
-    return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${gid}&headers=1`;
+    return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${gid}&headers=1&_=${Date.now()}`;
   }
 
   function csvUrlBySheetName(name) {
-    return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}&headers=1`;
+    return `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}&headers=1&_=${Date.now()}`;
   }
 
   // Minimal CSV parser: handles quoted fields, embedded commas, and "" escaped quotes.
@@ -235,24 +313,28 @@
     return rows.filter(r => r.some(cell => cell !== ""));
   }
 
-  async function fetchCsv(gid) {
-    const res = await fetch(csvUrl(gid));
-    if (!res.ok) throw new Error(`Sheet fetch failed (${res.status})`);
-    return parseCsv(await res.text());
-  }
-
-  // For tabs with no fixed gid (e.g. auto-created on first use). Returns []
-  // instead of throwing if the tab doesn't exist yet -- treated as "no data".
+  // Returns [] when the tab doesn't exist (gviz answers with an HTML error
+  // page), and null when the request itself failed (offline, blocked) -- the
+  // two need different messages, so they must stay distinguishable.
   async function fetchCsvBySheetName(name) {
     try {
-      const res = await fetch(csvUrlBySheetName(name));
+      const res = await fetch(csvUrlBySheetName(name), { cache: "no-store" });
       if (!res.ok) return [];
       const rows = parseCsv(await res.text());
-      // gviz returns an HTML error page (not CSV) for a sheet name that doesn't exist.
       if (rows.length && /<html/i.test(rows[0][0] || "")) return [];
       return rows;
     } catch (err) {
-      return [];
+      return null;
+    }
+  }
+
+  async function fetchCsvByGid(gid) {
+    try {
+      const res = await fetch(csvUrl(gid), { cache: "no-store" });
+      if (!res.ok) return [];
+      return parseCsv(await res.text());
+    } catch (err) {
+      return null;
     }
   }
 
@@ -277,32 +359,29 @@
 
   // True only if the fetched tab's merged title cell actually matches the
   // month we asked for -- gviz silently falls back to the spreadsheet's
-  // FIRST tab when a sheet name doesn't exist, so a plain "did it error?"
-  // check isn't enough to tell a missing month apart from a real one.
+  // FIRST tab when a sheet name doesn't exist.
   function rosterMonthMatches(rows, monthLabel) {
     const title = (rows[0] && rows[0][0] || "").trim().toUpperCase();
     return title === monthLabel.toUpperCase();
   }
 
   // Parses the week-by-week planning grid generateRoster() writes to
-  // "Roster - <Month>": WEEK header rows, then one row per set with real
-  // Start/Finish time cells and an Assigned DJ dropdown, followed by a
-  // trailing per-DJ stats block. We stop as soon as a row doesn't look like
-  // a week header or a date row ("Thursday, 2 July"), which is exactly
-  // where that stats block begins.
+  // "Roster - <Month>": WEEK header rows, then one row per set with
+  // Start/Finish time cells, the Assigned DJ (col E) and NOTES (col F),
+  // followed by a trailing per-DJ stats block where parsing stops.
+  // A NOTES value of "CLOSED" marks the venue shut that night.
   function parseGridSlots(rows, requestedMonthIdx, requestedYear) {
     const slots = [];
+    let week = 0;
     for (let i = 2; i < rows.length; i++) {
       const r = rows[i];
       const colA = (r[0] || "").trim();
       if (colA === "") continue;
-      if (/^WEEK\s+\d+$/i.test(colA)) continue;
+      const wk = /^WEEK\s+(\d+)$/i.exec(colA);
+      if (wk) { week = parseInt(wk[1], 10); continue; }
       if (!colA.includes(",")) break;
 
-      // Boundary nights near a month's end are stored with their real month
-      // name (e.g. "Saturday, 1 August" inside the "Roster - July 2026"
-      // tab), not the requested month -- read it from the row itself rather
-      // than assuming every row belongs to the tab's nominal month.
+      // Boundary nights near a month's end carry their real month name.
       const [dayName, datePart] = colA.split(",").map(s => s.trim());
       const dm = /^(\d{1,2})\s+([A-Za-z]+)$/.exec(datePart || "");
       if (!dm) continue;
@@ -320,16 +399,15 @@
         day: dayName,
         setTime: `${to12hLabel(start.hour, start.minute)} – ${to12hLabel(end.hour, end.minute)}`,
         assignedDJ: (r[4] || "").trim(),
+        closed: /^closed\b/i.test((r[5] || "").trim()),
+        week,
         dayNum, monthIdx, year
       });
     }
     return slots;
   }
 
-  // Reads the DJs tab (Name, Abbreviation, Color, Active) -- lets the owner
-  // add/retire DJs without touching code. Rows with Active explicitly
-  // "FALSE" are excluded. Empty tab/no rows -> empty list, same graceful
-  // fallback fetchCsvBySheetName() already gives other optional tabs.
+  // Reads the DJs tab (Name, Abbreviation, Color, Active, optionally Email).
   function buildDjNames(rows) {
     if (!rows || rows.length === 0) return [];
     const idx = indexHeader(rows[0]);
@@ -345,16 +423,22 @@
     return names;
   }
 
-  function buildEmailMap(rows) {
-    const idx = indexHeader(rows[0]);
+  // Emails are only used to put the DJ on the calendar invite as an
+  // attendee; invites work without one. DJs tab first, latest availability
+  // submission wins.
+  function buildEmailMap(availabilityRows, djRows) {
     const map = {};
-    if (!("Email" in idx)) return map; // Apps Script not updated yet / no submissions with email
-    for (let i = 1; i < rows.length; i++) {
-      const r = rows[i];
-      const name = (r[idx["DJ name"]] || "").trim();
-      const email = (r[idx["Email"]] || "").trim();
-      if (name && email) map[name] = email; // later rows overwrite earlier ones (most recent wins)
-    }
+    [djRows, availabilityRows].forEach(rows => {
+      if (!rows || rows.length === 0) return;
+      const idx = indexHeader(rows[0]);
+      const nameCol = "DJ name" in idx ? idx["DJ name"] : idx["Name"];
+      if (nameCol === undefined || !("Email" in idx)) return;
+      for (let i = 1; i < rows.length; i++) {
+        const name = (rows[i][nameCol] || "").trim();
+        const email = (rows[i][idx["Email"]] || "").trim();
+        if (name && email) map[name] = email;
+      }
+    });
     return map;
   }
 
@@ -398,7 +482,17 @@
     if (!startClock || !endClock) return null;
     const startLocal = clockToDate(startClock, slot.dayNum, slot.monthIdx, slot.year);
     const endLocal = clockToDate(endClock, slot.dayNum, slot.monthIdx, slot.year);
-    return { start: melbourneLocalToUtc(startLocal), end: melbourneLocalToUtc(endLocal) };
+    return { start: melbourneLocalToUtc(startLocal), end: melbourneLocalToUtc(endLocal), startClock, endClock };
+  }
+
+  // "Night" of a slot as a sortable Melbourne date key (yyyy-mm-dd).
+  function nightKey(slot) {
+    return `${slot.year}-${String(slot.monthIdx + 1).padStart(2, "0")}-${String(slot.dayNum).padStart(2, "0")}`;
+  }
+  // The current club night: before 6am still counts as last night.
+  function currentNightKey() {
+    const d = new Date(Date.now() - 6 * 3600 * 1000);
+    return d.toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
   }
 
   function icsDate(date) {
@@ -422,10 +516,10 @@
       `SUMMARY:${icsEscape(VENUE_NAME)} — ${icsEscape(djName)} set`,
       `LOCATION:${icsEscape(VENUE_NAME)}`,
       `ORGANIZER;CN=${icsEscape(ORGANIZER_NAME)}:mailto:${ORGANIZER_EMAIL}`,
-      `ATTENDEE;CN=${icsEscape(djName)};RSVP=TRUE:mailto:${djEmail}`,
+      djEmail ? `ATTENDEE;CN=${icsEscape(djName)};RSVP=TRUE:mailto:${djEmail}` : "",
       "STATUS:CONFIRMED",
       "END:VEVENT"
-    ].join("\r\n");
+    ].filter(Boolean).join("\r\n");
   }
 
   function buildIcs(vevents) {
@@ -445,60 +539,91 @@
     const a = document.createElement("a");
     a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function slugify(str) {
     return String(str).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   }
 
-  // Reporting only makes sense once a set has actually happened.
-  function slotHasPassed(slot) {
-    const slotDate = new Date(slot.year, slot.monthIdx, slot.dayNum);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    return slotDate <= today;
+  // ---------- talking to the Apps Script ----------
+  // Sent as text/plain (no CORS preflight). doPost() answers with JSON
+  // {success:true} only after the row is written, and the reply is readable
+  // cross-origin, so the page only says "sent" when the sheet confirms it.
+  async function postToScript(payload) {
+    const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+    let data = null;
+    try { data = await res.json(); } catch (e) { /* not JSON = not confirmed */ }
+    if (!res.ok || !data || data.success !== true) {
+      throw new Error((data && data.error) || "Not confirmed");
+    }
+    return data;
   }
+
+  // ---------- time reports ----------
+  // Offer the report once a set has ended, for up to 14 days after.
+  function reportWindowOpen(slot) {
+    const t = parseSlotTimes(slot);
+    if (!t) return false;
+    const now = Date.now();
+    return now >= t.end.getTime() && now - t.end.getTime() < 14 * 24 * 3600 * 1000;
+  }
+  function pad2(n) { return String(n).padStart(2, "0"); }
 
   function buildTimeReportUi(slot, selectedDJ) {
     const wrap = document.createElement("div");
     wrap.className = "time-report-wrap";
+    const sentKey = `report|${nightKey(slot)}|${slot.setTime}|${selectedDJ}`;
+    const sentAt = storeGet(sentKey);
+    if (sentAt) {
+      wrap.innerHTML = `<span class="sent-note ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Time report sent ${esc(sentAt)}</span>`;
+      return wrap;
+    }
 
+    const t = parseSlotTimes(slot);
     const btn = document.createElement("button");
     btn.className = "cal-btn report small";
-    btn.innerHTML = '<i class="ti ti-clock"></i> Report Actual Time';
+    btn.innerHTML = '<i class="ti ti-clock" aria-hidden="true"></i> How did the set run?';
+    btn.setAttribute("aria-expanded", "false");
 
     const form = document.createElement("div");
     form.className = "time-report-form";
     form.innerHTML = `
-      <label>Actual start <input type="time" class="tr-start"></label>
-      <label>Actual end <input type="time" class="tr-end"></label>
+      <label>Started <input type="time" class="tr-start" value="${t ? `${pad2(t.startClock.hour)}:${pad2(t.startClock.minute)}` : ""}"></label>
+      <label>Finished <input type="time" class="tr-end" value="${t ? `${pad2(t.endClock.hour)}:${pad2(t.endClock.minute)}` : ""}"></label>
       <label>Note (optional) <input type="text" class="tr-note" placeholder="e.g. crowd wanted more"></label>
-      <button class="cal-btn small tr-submit">Submit</button>
-      <span class="tr-status"></span>
+      <button class="cal-btn small tr-submit">Send report</button>
+      <span class="tr-status" aria-live="polite"></span>
     `;
 
-    btn.onclick = () => form.classList.toggle("show");
+    btn.onclick = () => {
+      const open = form.classList.toggle("show");
+      btn.setAttribute("aria-expanded", String(open));
+    };
 
-    form.querySelector(".tr-submit").onclick = async () => {
+    const submitBtn = form.querySelector(".tr-submit");
+    submitBtn.onclick = async () => {
       const startVal = form.querySelector(".tr-start").value;
       const endVal = form.querySelector(".tr-end").value;
       const noteVal = form.querySelector(".tr-note").value.trim();
       const statusEl = form.querySelector(".tr-status");
-      if (!startVal || !endVal) { statusEl.textContent = "Enter both times."; return; }
+      if (!startVal || !endVal) { statusEl.textContent = "Pop in both times first."; return; }
 
-      const submitBtn = form.querySelector(".tr-submit");
       submitBtn.disabled = true;
-      const monthLabel = `${MONTHS[slot.monthIdx]} ${slot.year}`;
-      await postToScript({
-        action: "reportTime",
-        djName: selectedDJ, month: monthLabel, date: slot.dateLabel, day: slot.day,
-        scheduledSetTime: slot.setTime, actualStart: startVal, actualEnd: endVal, note: noteVal
-      });
-      statusEl.textContent = "Reported — thanks!";
-      form.querySelector(".tr-start").disabled = true;
-      form.querySelector(".tr-end").disabled = true;
-      form.querySelector(".tr-note").disabled = true;
+      statusEl.textContent = "Sending…";
+      try {
+        const res = await postToScript({
+          action: "reportTime",
+          djName: selectedDJ, month: `${MONTHS[slot.monthIdx]} ${slot.year}`, date: slot.dateLabel, day: slot.day,
+          scheduledSetTime: slot.setTime, actualStart: startVal, actualEnd: endVal, note: noteVal
+        });
+        const stamp = nowLabel(res.savedAt ? new Date(res.savedAt) : new Date());
+        storeSet(sentKey, stamp);
+        wrap.innerHTML = `<span class="sent-note ok"><i class="ti ti-circle-check" aria-hidden="true"></i> Time report sent ${esc(stamp)} — cheers!</span>`;
+      } catch (err) {
+        submitBtn.disabled = false;
+        statusEl.innerHTML = '<span class="inline-err">Didn\'t go through. Your times are still here, tap Send report to try again.</span>';
+      }
     };
 
     wrap.appendChild(btn);
@@ -510,27 +635,35 @@
     return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  // One entry per calendar night, each with its own slots -- the raw list
-  // initPromoButtons chunks into "3 nights per week" cards (matching
-  // generateRoster()'s server-side chunking) or reads whole for the
-  // whole-month card.
+  // ---------- promo cards ----------
+  // One entry per calendar night (closed nights left out), tagged with the
+  // sheet's own WEEK number so promo weeks match the sheet.
   function groupSlotsByNight(slots) {
     const byDate = [];
     const seen = {};
-    slots.forEach(slot => {
+    slots.filter(s => !s.closed).forEach(slot => {
       const key = `${slot.dateLabel}-${slot.day}`;
       if (!(key in seen)) {
         seen[key] = byDate.length;
-        byDate.push({ dateLabel: slot.dateLabel, day: slot.day, slots: [] });
+        byDate.push({ dateLabel: slot.dateLabel, day: slot.day, week: slot.week, slots: [] });
       }
       byDate[seen[key]].slots.push(slot);
     });
     return byDate;
   }
 
-  // 1080x1920 (Instagram Story). Uses system fonts, not the Google Fonts used
-  // elsewhere on the page -- custom @import fonts inside an SVG often fail to
-  // load when rasterized via <img>+canvas, so this favours reliability.
+  function groupNightsByWeek(nights) {
+    const weeks = [];
+    nights.forEach(n => {
+      const last = weeks[weeks.length - 1];
+      if (last && last.week === n.week) last.nights.push(n);
+      else weeks.push({ week: n.week, nights: [n] });
+    });
+    return weeks;
+  }
+
+  // 1080x1920 (Instagram Story). System fonts on purpose: custom fonts inside
+  // an SVG often fail to load when rasterized via <img>+canvas.
   function buildStorySvg(weekNights, weekLabel, monthLabel) {
     const W = 1080, H = 1920;
     const lines = [];
@@ -542,8 +675,8 @@
       lines.push(`<line x1="90" y1="${y}" x2="990" y2="${y}" stroke="#2a5a3a" stroke-width="2"/>`);
       y += 56;
       night.slots.forEach(slot => {
-        const djName = slot.assignedDJ || "Unassigned";
-        const djColor = slot.assignedDJ ? "#ffffff" : "#5a7a68";
+        const djName = slot.assignedDJ || "TBA";
+        const djColor = slot.assignedDJ ? "#ffffff" : "#8fb39d";
         const djStyle = slot.assignedDJ ? "" : ' font-style="italic"';
         lines.push(`<text x="90" y="${y}" font-family="Segoe UI, sans-serif" font-size="32" fill="#a8d4b8">${escapeXml(slot.setTime)}</text>`);
         lines.push(`<text x="990" y="${y}" text-anchor="end" font-family="Segoe UI, sans-serif" font-weight="700" font-size="34" fill="${djColor}"${djStyle}>${escapeXml(djName)}</text>`);
@@ -575,25 +708,16 @@
     </svg>`;
   }
 
-  // Whole-month promo card: grouped into the same "3 nights per week" weeks
-  // as the per-week cards, split across 2 columns (2 weeks per column) so
-  // each column only has to fit half the month and can use larger,
-  // easier-to-read text than a single column would need. Unassigned slots
-  // are skipped here (public lineup card, not an ops document).
-  function buildMonthStorySvg(nights, monthLabel) {
+  // Whole-month promo card, 2 columns of weeks. Unassigned slots are
+  // skipped (public lineup card, not an ops document).
+  function buildMonthStorySvg(weeksIn, monthLabel) {
     const W = 1080, H = 1920;
-    const weeks = [];
-    for (let i = 0; i < nights.length; i += 3) weeks.push(nights.slice(i, i + 3));
+    const weeks = weeksIn.map(w => w.nights);
 
     const top = 400, bottom = H - 140;
     const mid = Math.ceil(weeks.length / 2);
     const columns = [weeks.slice(0, mid), weeks.slice(mid)];
     const colX = [90, 610];
-    // Weighted "cost" of a week label / night header, in units of one slot
-    // row -- generous on purpose so rowH comes out with real breathing
-    // room instead of a tight fit. dateSize/rowSize are pure fractions of
-    // rowH with no separate floor, so nothing can render larger than the
-    // row spacing actually budgeted for.
     const WEEK_LABEL_UNITS = 1;
     const NIGHT_HEADER_UNITS = 1.1;
 
@@ -611,7 +735,7 @@
       let y = top;
       const x = colX[ci];
       colWeeks.forEach((week, wi) => {
-        const weekNum = ci * mid + wi + 1;
+        const weekNum = weeksIn[ci * mid + wi].week || (ci * mid + wi + 1);
         lines.push(`<text x="${x}" y="${y}" font-family="Segoe UI, sans-serif" font-weight="700" font-size="${weekLabelSize}" letter-spacing="3" fill="#FFD700" opacity="0.75">WEEK ${weekNum}</text>`);
         y += dateSize;
         week.forEach(night => {
@@ -622,7 +746,7 @@
           rows.forEach(row => {
             const isTba = row.name === "Lineup TBA";
             const timeSpan = row.time ? `<tspan fill="#a8d4b8" font-size="${rowSize * 0.85}">${escapeXml(row.time)}</tspan><tspan fill="#4a4a3a">  ·  </tspan>` : "";
-            const nameSpan = `<tspan fill="${isTba ? "#5a7a68" : "#ffffff"}" font-weight="700"${isTba ? ' font-style="italic"' : ""}>${escapeXml(row.name)}</tspan>`;
+            const nameSpan = `<tspan fill="${isTba ? "#8fb39d" : "#ffffff"}" font-weight="700"${isTba ? ' font-style="italic"' : ""}>${escapeXml(row.name)}</tspan>`;
             lines.push(`<text x="${x}" y="${y}" font-family="Segoe UI, sans-serif" font-size="${rowSize}">${timeSpan}${nameSpan}</text>`);
             y += rowH;
           });
@@ -655,7 +779,16 @@
     </svg>`;
   }
 
-  function downloadStoryPng(svgString, filename) {
+  // Renders the SVG to a PNG, then shares it (phones: straight to the share
+  // sheet / Photos) or downloads it (desktop). Reports progress and failure
+  // on screen instead of only in the console.
+  function saveStoryPng(svgString, filename, btn) {
+    const statusEl = document.getElementById("promo-status");
+    const original = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Making card…';
+    const done = msg => { btn.disabled = false; btn.innerHTML = original; statusEl.textContent = msg || ""; };
+
     const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(svgBlob);
     const img = new Image();
@@ -664,56 +797,59 @@
       canvas.width = 1080; canvas.height = 1920;
       canvas.getContext("2d").drawImage(img, 0, 0, 1080, 1920);
       URL.revokeObjectURL(url);
-      canvas.toBlob(blob => {
+      canvas.toBlob(async blob => {
+        if (!blob) { done("Couldn't make that card. Try again?"); return; }
+        const file = new File([blob], filename, { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia("(pointer: coarse)").matches) {
+          try { await navigator.share({ files: [file] }); done("Card ready ✅"); return; }
+          catch (e) { if (e && e.name === "AbortError") { done(""); return; } }
+        }
         const pngUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = pngUrl; a.download = filename;
         document.body.appendChild(a); a.click(); a.remove();
-        URL.revokeObjectURL(pngUrl);
+        setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
+        done("Card saved ✅");
       }, "image/png");
     };
-    img.onerror = () => { console.error("Failed to render story image"); URL.revokeObjectURL(url); };
+    img.onerror = () => { URL.revokeObjectURL(url); done("Couldn't make that card. Try again?"); };
     img.src = url;
   }
 
   function initPromoButtons(slots, monthLabel) {
     const container = document.getElementById("promo-buttons");
     container.innerHTML = "";
+    document.getElementById("promo-status").textContent = "";
     const nights = groupSlotsByNight(slots);
+    const weeks = groupNightsByWeek(nights);
+    document.getElementById("promo-section").style.display = nights.length ? "" : "none";
+    if (!nights.length) return;
 
-    if (nights.length) {
-      const monthBtn = document.createElement("button");
-      monthBtn.className = "cal-btn small";
-      monthBtn.innerHTML = `<i class="ti ti-download"></i> Whole month`;
-      monthBtn.onclick = () => {
-        const svg = buildMonthStorySvg(nights, monthLabel);
-        downloadStoryPng(svg, `LKF-Bar-${slugify(monthLabel)}-whole-month.png`);
-      };
-      container.appendChild(monthBtn);
-    }
+    const monthBtn = document.createElement("button");
+    monthBtn.className = "cal-btn small";
+    monthBtn.innerHTML = `<i class="ti ti-photo-down" aria-hidden="true"></i> Whole month`;
+    monthBtn.onclick = () => saveStoryPng(buildMonthStorySvg(weeks, monthLabel), `LKF-Bar-${slugify(monthLabel)}-whole-month.png`, monthBtn);
+    container.appendChild(monthBtn);
 
-    const weeks = [];
-    for (let i = 0; i < nights.length; i += 3) weeks.push(nights.slice(i, i + 3));
-    weeks.forEach((weekNights, i) => {
+    weeks.forEach((w, i) => {
+      const weekNights = w.nights;
+      const label = `Week ${w.week || i + 1}`;
       const first = weekNights[0].dateLabel;
       const last = weekNights[weekNights.length - 1].dateLabel;
       const dateRange = first === last ? first : `${first} – ${last}`;
       const filenameDates = first === last ? slugify(first) : `${slugify(first)}-to-${slugify(last)}`;
 
       const btn = document.createElement("button");
-      btn.className = "cal-btn small";
-      btn.innerHTML = `<i class="ti ti-download"></i> Week ${i + 1} <span class="promo-btn-dates">(${dateRange})</span>`;
-      btn.onclick = () => {
-        const svg = buildStorySvg(weekNights, `Week ${i + 1}`, monthLabel);
-        downloadStoryPng(svg, `LKF-Bar-${slugify(monthLabel)}-${filenameDates}.png`);
-      };
+      btn.className = "cal-btn small quiet";
+      btn.innerHTML = `<i class="ti ti-photo-down" aria-hidden="true"></i> ${label} <span class="promo-btn-dates">(${esc(dateRange)})</span>`;
+      btn.onclick = () => saveStoryPng(buildStorySvg(weekNights, label, monthLabel), `LKF-Bar-${slugify(monthLabel)}-${filenameDates}.png`, btn);
       container.appendChild(btn);
     });
   }
 
-  // Only "open" requests matter here -- once the owner reassigns the slot in
-  // the Roster tab and flips Status to "resolved" in the sheet, it drops out
-  // of this map and disappears from the page on the next load.
+  // ---------- coverage requests ----------
+  // Only "open" requests matter -- once the owner resolves one in the sheet
+  // it drops out. Requests for nights already gone are ignored.
   function parseSwapMap(rows) {
     const map = {};
     if (!rows || rows.length === 0) return map;
@@ -722,7 +858,7 @@
       const r = rows[i];
       if ((r[idx["Status"]] || "").trim() !== "open") continue;
       const date = (r[idx["Date"]] || "").trim();
-      const setTime = (r[idx["Set time"]] || "").trim();
+      const setTime = (r[idx["Set time"]] || "").trim().replace(/\s*[\u2013\uFFFD-]\s*/, " – ");
       const requestedBy = (r[idx["DJ name"]] || "").trim();
       const month = (r[idx["Month"]] || "").trim();
       const day = (r[idx["Day"]] || "").trim();
@@ -731,183 +867,224 @@
     }
     return map;
   }
+  function swapKeyFor(slot) { return `${slot.dateLabel}|${slot.setTime}`; }
 
-  // Fire-and-forget, same as the availability form's submit -- Apps Script
-  // Web Apps don't reliably send CORS headers on POST responses, so we post
-  // with no-cors (opaque response) and update the UI optimistically.
-  async function postToScript(payload) {
-    await fetch(SCRIPT_URL, {
-      method: "POST", mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-  }
-
-  // Roster data is reloaded whenever the DJ picks a different month, so it
-  // lives in mutable module-scope state rather than being captured once in
-  // a closure -- render() and the my-sets summary both read the latest
-  // values, and the dj-picker's change listener is wired up exactly once
-  // (see initControls()) instead of being re-attached on every month switch.
+  // ---------- state ----------
   let currentSlots = [];
   let currentEmailMap = {};
   let currentSwapMap = {};
+  let loadToken = 0;
+
+  function makeBtn(cls, html, onClick) {
+    const b = document.createElement("button");
+    b.className = cls;
+    b.innerHTML = html;
+    if (onClick) b.onclick = onClick;
+    return b;
+  }
+
+  function coverageUi(slot, selectedDJ) {
+    const box = document.createElement("div");
+    box.className = "row-actions";
+    const ask = makeBtn("cal-btn swap small", '<i class="ti ti-flag" aria-hidden="true"></i> Need cover');
+    ask.onclick = () => {
+      box.innerHTML = "";
+      const confirm = document.createElement("div");
+      confirm.className = "confirm-box";
+      confirm.innerHTML = `Ask the crew to cover <strong>${esc(slot.day)} ${esc(slot.dateLabel)}, ${esc(slot.setTime)}</strong>? Buttons sees who puts their hand up and makes the call. Nothing changes on the roster until then.`;
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const yes = makeBtn("cal-btn swap small", "Yes, ask the crew");
+      const no = makeBtn("cal-btn quiet small", "Cancel", () => render(selectedDJ));
+      const status = document.createElement("span");
+      status.setAttribute("aria-live", "polite");
+      yes.onclick = async () => {
+        yes.disabled = true; no.disabled = true;
+        status.className = "sent-note"; status.textContent = "Sending…";
+        try {
+          await postToScript({
+            action: "requestCoverage",
+            djName: selectedDJ, month: `${MONTHS[slot.monthIdx]} ${slot.year}`, date: slot.dateLabel, day: slot.day, setTime: slot.setTime
+          });
+          currentSwapMap[swapKeyFor(slot)] = { requestedBy: selectedDJ, month: `${MONTHS[slot.monthIdx]} ${slot.year}`, day: slot.day, setTime: slot.setTime, date: slot.dateLabel, volunteers: [] };
+          render(selectedDJ);
+        } catch (e) {
+          yes.disabled = false; no.disabled = false;
+          status.className = "inline-err"; status.textContent = "Didn't go through. Try again?";
+        }
+      };
+      actions.append(yes, no, status);
+      confirm.appendChild(actions);
+      box.appendChild(confirm);
+    };
+    box.appendChild(ask);
+    return box;
+  }
 
   function render(selectedDJ) {
     const board = document.getElementById("roster-board");
     board.innerHTML = "";
+    const tonightKey = currentNightKey();
 
-    // Group slots by dateLabel+day, in sheet order.
     const byDate = [];
     const dateIndex = {};
     currentSlots.forEach(slot => {
       const key = `${slot.dateLabel}-${slot.day}`;
       if (!(key in dateIndex)) {
         dateIndex[key] = byDate.length;
-        byDate.push({ dateLabel: slot.dateLabel, day: slot.day, slots: [] });
+        byDate.push({ dateLabel: slot.dateLabel, day: slot.day, key: nightKey(slot), slots: [] });
       }
       byDate[dateIndex[key]].slots.push(slot);
     });
 
-    const emailMap = currentEmailMap, swapMap = currentSwapMap;
+    let firstUpcoming = null;
     byDate.forEach(group => {
-        const card = document.createElement("div");
-        card.className = "day-card";
-        card.innerHTML = `<div class="day-title"><i class="ti ti-calendar-event"></i>${group.day}, ${group.dateLabel}</div>`;
-        group.slots.forEach(slot => {
-          const isMine = selectedDJ && slot.assignedDJ === selectedDJ;
-          const swapKey = `${slot.dateLabel}|${slot.setTime}`;
-          const openSwap = swapMap[swapKey];
-          const row = document.createElement("div");
-          row.className = "set-row" + (isMine ? " mine" : selectedDJ ? " dimmed" : "");
-          const djLabel = slot.assignedDJ
-            ? `<span class="set-dj">${slot.assignedDJ}</span>`
-            : `<span class="set-dj unassigned">Unassigned</span>`;
-          row.innerHTML = `
-            <div class="set-info">
-              <span class="set-label">${slot.setTime}</span>
-              ${djLabel}
-              ${openSwap ? '<span class="swap-badge">🔁 Needs coverage</span>' : ''}
-              ${openSwap && openSwap.volunteers.length ? `<span class="volunteer-list">Volunteered: ${openSwap.volunteers.join(", ")}</span>` : ''}
-            </div>`;
+      const card = document.createElement("div");
+      const isPast = group.key < tonightKey;
+      const isTonight = group.key === tonightKey;
+      const closed = group.slots.every(s => s.closed);
+      card.className = "day-card" + (isPast ? " past" : "") + (closed ? " closed" : "");
+      card.id = `night-${group.key}`;
+      card.innerHTML = `<div class="day-title">${esc(group.day)}, ${esc(group.dateLabel)}${isTonight ? ' <span class="tag tonight">Tonight</span>' : ""}${closed ? ' <span class="tag closed">Closed</span>' : ""}</div>`;
+      if (!isPast && !firstUpcoming) firstUpcoming = card;
 
-          if (isMine) {
-            const email = emailMap[selectedDJ];
-            if (email) {
-              const btn = document.createElement("button");
-              btn.className = "cal-btn small";
-              btn.innerHTML = '<i class="ti ti-calendar-plus"></i> Add to Calendar';
-              btn.onclick = () => {
-                const vevent = buildVevent(slot, selectedDJ, email);
-                if (vevent) downloadIcs(`LKF-Bar-${slugify(selectedDJ)}-${slugify(slot.dateLabel)}.ics`, [vevent]);
-              };
-              row.appendChild(btn);
-            } else {
-              const note = document.createElement("span");
-              note.className = "no-email-note";
-              note.textContent = "No email on file yet";
-              row.appendChild(note);
-            }
+      if (closed) {
+        const note = document.createElement("p");
+        note.className = "closed-note";
+        note.textContent = "Venue's closed this night. No sets 🔒";
+        card.appendChild(note);
+        board.appendChild(card);
+        return;
+      }
 
+      group.slots.forEach(slot => {
+        if (slot.closed) return;
+        const isMine = selectedDJ && slot.assignedDJ === selectedDJ;
+        const openSwap = isPast ? null : currentSwapMap[swapKeyFor(slot)];
+        const row = document.createElement("div");
+        row.className = "set-row" + (isMine ? " mine" : selectedDJ ? " dimmed" : "");
+        const djLabel = slot.assignedDJ
+          ? `<span class="set-dj">${esc(slot.assignedDJ)}</span>`
+          : `<span class="set-dj unassigned">Up for grabs</span>`;
+        row.innerHTML = `
+          <div class="set-info">
+            <span class="set-label">${esc(slot.setTime)}</span>
+            ${djLabel}
+            ${openSwap ? '<span class="swap-badge">🔁 Needs cover</span>' : ""}
+            ${openSwap && openSwap.volunteers.length ? `<span class="volunteer-list">Hands up: ${esc(openSwap.volunteers.join(", "))}</span>` : ""}
+          </div>`;
+
+        if (isMine) {
+          const actions = document.createElement("div");
+          actions.className = "row-actions";
+          if (!isPast) {
+            actions.appendChild(makeBtn("cal-btn small", '<i class="ti ti-calendar-plus" aria-hidden="true"></i> Add to Calendar', () => {
+              const vevent = buildVevent(slot, selectedDJ, currentEmailMap[selectedDJ]);
+              if (vevent) downloadIcs(`LKF-Bar-${slugify(selectedDJ)}-${slugify(slot.dateLabel)}.ics`, [vevent]);
+            }));
+          }
+          row.appendChild(actions);
+          if (!isPast) {
             if (openSwap) {
               const status = document.createElement("span");
               status.className = "swap-status";
-              status.textContent = "Coverage requested — waiting for a volunteer";
+              status.textContent = "Cover requested, waiting on a volunteer";
               row.appendChild(status);
             } else {
-              const swapBtn = document.createElement("button");
-              swapBtn.className = "cal-btn swap small";
-              swapBtn.innerHTML = '<i class="ti ti-flag"></i> Need Coverage';
-              swapBtn.onclick = async () => {
-                swapBtn.disabled = true;
-                const monthLabel = `${MONTHS[slot.monthIdx]} ${slot.year}`;
-                await postToScript({
-                  action: "requestCoverage",
-                  djName: selectedDJ, month: monthLabel, date: slot.dateLabel, day: slot.day, setTime: slot.setTime
-                });
-                swapMap[swapKey] = { requestedBy: selectedDJ, month: monthLabel, day: slot.day, setTime: slot.setTime, date: slot.dateLabel, volunteers: [] };
-                render(selectedDJ);
-              };
-              row.appendChild(swapBtn);
+              row.appendChild(coverageUi(slot, selectedDJ));
             }
-          } else if (openSwap && selectedDJ && slot.assignedDJ !== selectedDJ) {
-            const alreadyVolunteered = openSwap.volunteers.includes(selectedDJ);
-            const volBtn = document.createElement("button");
-            volBtn.className = "cal-btn swap small";
-            if (alreadyVolunteered) {
-              volBtn.innerHTML = '<i class="ti ti-check"></i> You volunteered';
+          }
+        } else if (openSwap && selectedDJ) {
+          const alreadyVolunteered = openSwap.volunteers.includes(selectedDJ);
+          if (alreadyVolunteered) {
+            const note = document.createElement("span");
+            note.className = "sent-note ok";
+            note.innerHTML = '<i class="ti ti-check" aria-hidden="true"></i> You put your hand up';
+            row.appendChild(note);
+          } else {
+            const volBtn = makeBtn("cal-btn swap small", "I can cover this 🙋");
+            const status = document.createElement("span");
+            status.setAttribute("aria-live", "polite");
+            volBtn.onclick = async () => {
               volBtn.disabled = true;
-            } else {
-              volBtn.innerHTML = "I can cover this";
-              volBtn.onclick = async () => {
-                volBtn.disabled = true;
+              status.className = "sent-note"; status.textContent = "Sending…";
+              try {
                 await postToScript({
                   action: "volunteer",
                   djName: selectedDJ, month: openSwap.month, date: openSwap.date, day: openSwap.day, setTime: openSwap.setTime
                 });
                 openSwap.volunteers.push(selectedDJ);
                 render(selectedDJ);
-              };
-            }
-            row.appendChild(volBtn);
+              } catch (e) {
+                volBtn.disabled = false;
+                status.className = "inline-err"; status.textContent = "Didn't go through. Try again?";
+              }
+            };
+            row.append(volBtn, status);
           }
+        }
 
-          card.appendChild(row);
-          if (isMine && slotHasPassed(slot)) {
-            card.appendChild(buildTimeReportUi(slot, selectedDJ));
-          }
-        });
-        board.appendChild(card);
+        card.appendChild(row);
+        if (isMine && reportWindowOpen(slot)) card.appendChild(buildTimeReportUi(slot, selectedDJ));
+      });
+      board.appendChild(card);
     });
+    return firstUpcoming;
   }
 
-  function updateMySetsBar(selectedDJ) {
-    const myBar = document.getElementById("my-sets-bar");
-    const myMsg = document.getElementById("my-sets-msg");
+  function updateMySets(selectedDJ) {
+    const box = document.getElementById("my-sets");
+    const msg = document.getElementById("my-sets-msg");
+    const list = document.getElementById("my-list");
     const addAllBtn = document.getElementById("add-all-btn");
+    list.innerHTML = "";
 
-    if (!selectedDJ) { myBar.classList.remove("show"); return; }
+    if (!selectedDJ) { box.classList.remove("show"); return; }
+    box.classList.add("show");
 
-    const mySlots = currentSlots.filter(s => s.assignedDJ === selectedDJ);
-    const email = currentEmailMap[selectedDJ];
-    myBar.classList.add("show");
+    const tonightKey = currentNightKey();
+    const mine = currentSlots.filter(s => !s.closed && s.assignedDJ === selectedDJ);
+    const upcoming = mine.filter(s => nightKey(s) >= tonightKey);
+    const first = selectedDJ.split(/\s+/)[0];
 
-    if (mySlots.length === 0) {
-      myMsg.textContent = "You don't have any sets on this roster yet.";
+    if (mine.length === 0) {
+      msg.textContent = `Nothing on this month yet, ${first}. Make sure your availability's in 👀`;
       addAllBtn.style.display = "none";
-    } else if (!email) {
-      myMsg.textContent = `${mySlots.length} set${mySlots.length === 1 ? "" : "s"} — no email on file yet. Submit your next availability form to enable calendar invites.`;
-      addAllBtn.style.display = "none";
-    } else {
-      myMsg.textContent = `You have ${mySlots.length} set${mySlots.length === 1 ? "" : "s"} on this roster.`;
-      addAllBtn.style.display = "inline-flex";
-      addAllBtn.onclick = () => {
-        const vevents = mySlots.map(s => buildVevent(s, selectedDJ, email)).filter(Boolean);
-        downloadIcs(`LKF-Bar-${slugify(selectedDJ)}-all-sets.ics`, vevents);
-      };
+      return;
     }
+    if (upcoming.length === 0) {
+      msg.textContent = `All ${mine.length} of your sets this month are done. Legend 🙌`;
+      addAllBtn.style.display = "none";
+      return;
+    }
+    msg.textContent = `Hey ${first} 👋 you've got ${upcoming.length} set${upcoming.length === 1 ? "" : "s"} coming up.`;
+    upcoming.forEach((s, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="when">${esc(s.day.slice(0, 3))} ${esc(s.dateLabel)}${i === 0 ? '<span class="next-tag">Next</span>' : ""}</span><span class="time">${esc(s.setTime)}</span>`;
+      list.appendChild(li);
+    });
+    addAllBtn.style.display = "inline-flex";
+    addAllBtn.onclick = () => {
+      const vevents = upcoming.map(s => buildVevent(s, selectedDJ, currentEmailMap[selectedDJ])).filter(Boolean);
+      downloadIcs(`LKF-Bar-${slugify(selectedDJ)}-all-sets.ics`, vevents);
+    };
   }
 
-  // Wired up exactly once -- month switches only replace currentSlots/etc.
-  // and re-render, they never touch this listener.
   function initControls() {
     const picker = document.getElementById("dj-picker");
     picker.addEventListener("change", () => {
       const selectedDJ = picker.value;
+      storeSet("dj", selectedDJ || null);
       render(selectedDJ);
-      updateMySetsBar(selectedDJ);
+      updateMySets(selectedDJ);
     });
+    document.getElementById("month-prev").onclick = () => stepMonth(-1);
+    document.getElementById("month-next").onclick = () => stepMonth(1);
   }
 
-  // Tracks whatever month is currently loaded, so the Prev/Next arrows can
-  // step from it indefinitely -- the owner generates rosters many months
-  // ahead, so a fixed chip window alone can't reach everything.
   let currentMonthIdx = null;
   let currentYear = null;
 
-  // Rebuilds the chip row centered on whatever month is being loaded (not
-  // fixed to "today") -- otherwise the chips go stale the moment the DJ
-  // arrow-navigates past the original window and no longer reflect where
-  // they actually are.
   function buildMonthChips(centerMonthIdx, centerYear) {
     const wrap = document.getElementById("month-picker");
     wrap.innerHTML = "";
@@ -916,22 +1093,16 @@
       let year = centerYear;
       if (idx < 0) { idx += 12; year -= 1; }
       if (idx > 11) { idx -= 12; year += 1; }
-      const label = `${MONTHS[idx]} ${year}`;
-
       const btn = document.createElement("button");
       btn.className = "month-chip" + (i === 0 ? " active" : "");
-      btn.textContent = label;
-      btn.onclick = () => loadMonth(label, idx, year);
+      btn.textContent = `${MONTH_ABBR[idx]} ${year}`;
+      btn.setAttribute("aria-label", `${MONTHS[idx]} ${year}`);
+      if (i === 0) btn.setAttribute("aria-current", "true");
+      btn.onclick = () => loadMonth(idx, year);
       wrap.appendChild(btn);
     }
-  }
-
-  // Wired up once -- steps currentMonthIdx/currentYear by one month in
-  // either direction and loads whatever's there (or the "not generated yet"
-  // message), regardless of how far that is from today.
-  function initMonthNavArrows() {
-    document.getElementById("month-prev").onclick = () => stepMonth(-1);
-    document.getElementById("month-next").onclick = () => stepMonth(1);
+    const active = wrap.querySelector(".active");
+    if (active) wrap.scrollLeft = active.offsetLeft - wrap.offsetLeft - 8;
   }
 
   function stepMonth(delta) {
@@ -939,64 +1110,89 @@
     let year = currentYear;
     if (idx < 0) { idx += 12; year -= 1; }
     if (idx > 11) { idx -= 12; year += 1; }
-    loadMonth(`${MONTHS[idx]} ${year}`, idx, year);
+    loadMonth(idx, year);
   }
 
-  async function loadMonth(monthLabel, monthIdx, year) {
+  function showRetry(statusMsg, text, retry) {
+    statusMsg.style.display = "block";
+    statusMsg.innerHTML = `${esc(text)}<br>`;
+    const b = makeBtn("cal-btn small retry", '<i class="ti ti-refresh" aria-hidden="true"></i> Try again', retry);
+    statusMsg.appendChild(b);
+  }
+
+  async function loadMonth(monthIdx, year, opts = {}) {
+    const monthLabel = `${MONTHS[monthIdx]} ${year}`;
+    const token = ++loadToken;
     buildMonthChips(monthIdx, year);
     currentMonthIdx = monthIdx;
     currentYear = year;
 
     const statusMsg = document.getElementById("status-msg");
-    const errBanner = document.getElementById("err-banner");
     const content = document.getElementById("content");
-    errBanner.classList.remove("show");
+    const syncLine = document.getElementById("sync-line");
     content.style.display = "none";
     statusMsg.style.display = "block";
-    statusMsg.innerHTML = `<i class="ti ti-loader"></i> Loading ${monthLabel}…`;
+    statusMsg.innerHTML = `<i class="ti ti-loader-2 spin" aria-hidden="true"></i> Loading ${esc(monthLabel)}…`;
 
     const rosterRows = await fetchCsvBySheetName(ROSTER_SHEET_PREFIX + monthLabel);
+    if (token !== loadToken) return; // a newer month was picked meanwhile
+    if (rosterRows === null) {
+      syncLine.textContent = "";
+      showRetry(statusMsg, "Couldn't reach the roster. Check your signal.", () => loadMonth(monthIdx, year, opts));
+      return;
+    }
     if (rosterRows.length === 0 || !rosterMonthMatches(rosterRows, monthLabel)) {
-      statusMsg.textContent = `No roster generated for ${monthLabel} yet.`;
+      syncLine.textContent = "";
+      statusMsg.textContent = `${monthLabel}'s roster isn't out yet. Check back soon 👀`;
       return;
     }
 
     currentSlots = parseGridSlots(rosterRows, monthIdx, year);
     statusMsg.style.display = "none";
     content.style.display = "block";
+    syncLine.innerHTML = `Updated ${esc(nowLabel())} · `;
+    syncLine.appendChild(makeBtn("link-btn", "Refresh", () => loadMonth(monthIdx, year)));
 
     const picker = document.getElementById("dj-picker");
-    render(picker.value);
-    updateMySetsBar(picker.value);
+    const firstUpcoming = render(picker.value);
+    updateMySets(picker.value);
     initPromoButtons(currentSlots, monthLabel);
+    if (opts.scrollToNext && firstUpcoming && !picker.value) {
+      firstUpcoming.scrollIntoView({ block: "start" });
+    }
   }
 
   async function main() {
-    try {
-      const [availabilityRows, swapRows, djRows] = await Promise.all([
-        fetchCsv(AVAILABILITY_GID),
-        fetchCsvBySheetName(SWAP_SHEET_NAME),
-        fetchCsvBySheetName(DJS_SHEET_NAME)
-      ]);
-      currentEmailMap = buildEmailMap(availabilityRows);
-      currentSwapMap = parseSwapMap(swapRows);
-      const picker = document.getElementById("dj-picker");
-      buildDjNames(djRows).forEach(name => {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        picker.appendChild(opt);
-      });
-      initControls();
-      initMonthNavArrows();
-      const now = new Date();
-      await loadMonth(`${MONTHS[now.getMonth()]} ${now.getFullYear()}`, now.getMonth(), now.getFullYear());
-    } catch (err) {
-      console.error(err);
-      document.getElementById("status-msg").style.display = "none";
+    initControls();
+    const [availabilityRows, swapRows, djRows] = await Promise.all([
+      fetchCsvByGid(AVAILABILITY_GID),
+      fetchCsvBySheetName(SWAP_SHEET_NAME),
+      fetchCsvBySheetName(DJS_SHEET_NAME)
+    ]);
+    // These only add extras (invite attendee, cover requests, name list);
+    // the roster still loads if any of them fail.
+    currentEmailMap = buildEmailMap(availabilityRows, djRows);
+    currentSwapMap = parseSwapMap(swapRows);
+    const names = buildDjNames(djRows);
+    const picker = document.getElementById("dj-picker");
+    names.forEach(name => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      picker.appendChild(opt);
+    });
+    if (djRows === null) {
       const banner = document.getElementById("err-banner");
+      banner.textContent = "Couldn't load the DJ list, so name picking is off for now. The roster still shows below.";
       banner.classList.add("show");
     }
+
+    const params = new URLSearchParams(location.search);
+    const wanted = params.get("dj") || storeGet("dj");
+    if (wanted && names.includes(wanted)) picker.value = wanted;
+
+    const now = new Date();
+    await loadMonth(now.getMonth(), now.getFullYear(), { scrollToNext: true });
   }
 
   main();
